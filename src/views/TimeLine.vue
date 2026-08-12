@@ -31,24 +31,11 @@
 
     </div>
 
-    <button
-      class="side-menu-button"
-      @click="showSidePanel = true"
-    >
-     ☰
-    </button>
+    
 
-    <transition name="side-panel">
-      <SidePanel
-        v-if="showSidePanel"
-      />
-      </transition>
+  <SidePanel />
 
-      <div
-        v-if="showSidePanel"
-        class="side-panel-overlay"
-        @click="showSidePanel = false">
-      </div>
+      
 
 
 
@@ -116,7 +103,6 @@ const selectedTweet = ref(null)
 const tweetHistory = ref([])
 const hasNewTweets = ref(false)
 const timelineContaier = ref(null)
-const showSidePanel = ref(false)
 let timelineSubscription = null
 const loadNewTweets = async () =>{
 
@@ -375,22 +361,7 @@ const deleteTweet = async (id) => {
 }
 }
 
-.side-menu-button {
-  position: fixed;
-  top: 20px;
-  left: 20px;
-  width: 50px;
-  height: 50px;
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 12px;
-  background: rgba(15,16,22,0.75);
-  backdrop-filter: blur(18px);
-  color: white;
-  font-size: 25px;
-  cursor: pointer;
-  z-index: 2000;
-  transition:0.2s;
-}
+
 
 .side-menu-button:hover {
   background: rgba(0,149,246,0.8);
@@ -410,28 +381,6 @@ const deleteTweet = async (id) => {
   z-index: 3000;
 }
 
-.side-panel-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.35);
-  backdrop-filter: blur(2px);
-  z-index: 2500;
-}
-
-.side-panel-enter-from,
-.side-panel-leave-to {
-  transform: translateX(-100%);
-}
-
-.side-panel-enter-active,
-.side-panel-leave-active {
-  transition: transform0.3s ease;
-}
-
-.side-panel-enter-to,
-.side-panel-leave-from {
-  transform:translateX(0);
-}
 
 .post-button {
   position: fixed;

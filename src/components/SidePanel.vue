@@ -5,7 +5,7 @@
             Twitter Clone
         </h1>
 
-        <nav class="manu">
+        <nav class="menu">
 
             <button
                 class="menu-button"
@@ -66,14 +66,18 @@
 <style scoped>
 
     .side-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
         width: 300px;
         height: 100vh;
         display: flex;
         flex-direction: column;
         padding: 40px 30px;
         box-sizing: border-box;
-        background: linear-gradient(180deg,#0f1016,#171821,#1b1c26);
+        background: linear-gradient(180deg, #0f1016, #171821, #1b1c26);
         border-right: 1px solid rgba(255,255,255,0.12);
+        z-index: 1000;
     }
     .logo {
         color: white;
