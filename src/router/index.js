@@ -24,7 +24,8 @@ const router = createRouter({
     },
     {
       path: '/register',
-      name: 'register',
+      name: '/register',
+      component: UserRegister
     }
   ],
 })

@@ -962,4 +962,13 @@ const deleteReply = async (reply) => {
 .delete-button:hover svg{
   transform:scale(1.15);
 }
+
+.tweet-card {
+  color: #000;
+}
+
+.modal,
+.reply-modal {
+  color: #000;
+}
 </style>

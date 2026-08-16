@@ -1,52 +1,128 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&display=swap');
 body {
   margin: 0;
   min-height: 100vh;
+
   font-family: Arial, sans-serif;
-  background: #ffffff; /* とりあえずベース色 */
+
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      #071a24 0%,
+      #02080d 45%,
+      #000000 100%
+    );
+
+  color: white;
+
+  overflow-x: hidden;
 }
+
 
 body::before {
   content: "";
+
   position: fixed;
-  inset: 0;
-  z-index: -1;
+  inset: -20%;
+
+  z-index: -2;
 
   background:
-    radial-gradient(circle at 15% 20%, rgb(255, 123, 0), transparent 40%),
-    radial-gradient(circle at 85% 25%, rgb(0, 208, 255), transparent 45%),
-    radial-gradient(circle at 50% 85%, rgb(255, 0, 0), transparent 45%),
-    linear-gradient(180deg, #ffffff, #f8fafc);
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(0, 140, 255, 0.35),
+      transparent 30%
+    ),
 
-  background-size: 200% 200%;
-  animation: floatBg 18s ease-in-out infinite;
+    radial-gradient(
+      circle at 85% 15%,
+      rgba(0, 255, 255, 0.25),
+      transparent 30%
+    ),
 
-  filter: blur(18px);   /* ←かなり軽く */
-  opacity: 1;           /* ←最大 */
+    radial-gradient(
+      circle at 70% 80%,
+      rgba(0, 110, 255, 0.3),
+      transparent 35%
+    ),
+
+    radial-gradient(
+      circle at 25% 85%,
+      rgba(0, 255, 220, 0.18),
+      transparent 30%
+    );
+
+  filter: blur(60px);
+
+  animation: futuristicGlow 20s ease-in-out infinite alternate;
 }
 
-@keyframes floatBg {
+body::after {
+  content: "";
+
+  position: fixed;
+  inset: 0;
+
+  z-index: -1;
+
+  background-image:
+    linear-gradient(
+      rgba(0, 180, 255, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(0, 180, 255, 0.035) 1px,
+      transparent 1px
+    );
+
+  background-size: 50px 50px;
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 20%,
+    black 80%,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* =========================
+   光のアニメーション
+========================= */
+
+@keyframes futuristicGlow {
+
   0% {
-    transform: translate(0px, 0px) scale(1);
-    background-position: 0% 50%;
+    transform:
+      translate(-3%, -2%)
+      scale(1);
   }
 
   25% {
-    transform: translate(30px, -20px) scale(1.05);
-    background-position: 40% 60%;
+    transform:
+      translate(4%, -5%)
+      scale(1.08);
   }
 
   50% {
-    transform: translate(-25px, 40px) scale(1.1);
-    background-position: 80% 40%;
+    transform:
+      translate(2%, 5%)
+      scale(1.15);
   }
 
   75% {
-    transform: translate(20px, -30px) scale(1.05);
-    background-position: 30% 70%;
+    transform:
+      translate(-5%, 3%)
+      scale(1.08);
   }
 
   100% {
-    transform: translate(0px, 0px) scale(1);
-    background-position: 0% 50%;
+    transform:
+      translate(3%, -2%)
+      scale(1);
   }
 }

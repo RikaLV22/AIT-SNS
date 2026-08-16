@@ -907,4 +907,8 @@ const rtAnim = ref(false)
   font-size: 13px;
   font-weight: 500;
 }
+
+.tweet-card {
+  color: #000;
+}
 </style>

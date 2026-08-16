@@ -14,7 +14,6 @@ import RegisterForm from '../components/RegisterForm.vue'
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(180deg, #111111, #1b1b1b, #000000);
     padding: 40px;
 }
 </style>

@@ -89,11 +89,11 @@
  const birthday = ref("")
  const birthdayType = ref("text")
  const router = useRouter()
- import axios, { HttpStatusCode } from "axios"
+ import api from "@/api/axios.js"
 
  const register = async () =>{
    try {
-      const response = await axios.post(
+      const response = await api.post(
          "http://localhost:3000/users",
          {
             user: {

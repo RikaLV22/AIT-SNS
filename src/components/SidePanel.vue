@@ -2,7 +2,8 @@
     <aside class="side-panel">
 
         <h1 class="logo">
-            Twitter Clone
+            <span class="logo-main">AIT</span>
+            <span class="logo-sub">- COMMUNITY -</span>
         </h1>
 
         <nav class="menu">
@@ -10,22 +11,26 @@
             <button
                 class="menu-button"
                 @click="goProfile">
-                👤プロフィール
+                <User class="menu-icon"/>
+                    プロフィール
             </button>
             <button
                 class="menu-button"
                 @click="goLikes">
-                ❤️いいねした項目
+                <Heart class="menu-icon"/>
+                    いいねしたツイート
             </button>
             <button
                 class="menu-button"
                 @click="goHelp">
-                ❓ヘルプ
+                <CircleHelp class="menu-icon"/>
+                    ヘルプ
             </button>
             <button
                 class="menu-button"
                 @click="goSettings">
-                ⚙️設定
+                <Settings class="menu-icon"/>
+                    設定
             </button>
             
         </nav>
@@ -42,6 +47,12 @@
 
 <script setup>
     import { useRouter } from "vue-router"
+    import {
+        User,
+        Heart,
+        CircleHelp,
+        Settings
+    } from "lucide-vue-next"
     
     const router = useRouter()
     const goProfile = () => {
@@ -80,11 +91,39 @@
         z-index: 1000;
     }
     .logo {
-        color: white;
-        font-size: 38px;
-        font-weight: 900;
-        margin: 0 0 40px 0;
-        text-shadow: 0 4px 20px rgba(0,0,0,0.35);
+        font-family: 'Roboto Condensed', sans-serif;
+
+        margin: 0 0 45px 0;
+
+        line-height: 0.85;
+
+        white-space: nowrap;
+
+        transform: scaleX(1.12);
+        transform-origin: left center;
+
+        text-shadow:
+            0 2px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .logo-main {
+        font-size: 46px;
+        font-weight: 300;
+
+        letter-spacing: -3px;
+
+        color: #ffffff;
+    }
+
+    .logo-sub {
+        margin-left: 8px;
+
+        font-size: 30px;
+        font-weight: 300;
+
+        letter-spacing: -1px;
+
+        color: #00cfff;
     }
     .menu {
         display: flex;
@@ -139,4 +178,11 @@
         transform: scale(0.98);
     }
 
+    .menu-icon {
+        width: 20px;
+        height: 20px;
+        vertical-align: middle;
+        margin-right: 8px;
+        stroke-width: 2;
+    }
 </style>
