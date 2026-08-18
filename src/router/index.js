@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import TimeLine from '../views/TimeLine.vue'
 import LoginView from '../views/LoginView.vue'
 import UserRegister from '../views/UserRegister.vue'
+import ProfileView from '../views/ProfileView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -25,7 +26,12 @@ const router = createRouter({
     {
       path: '/register',
       name: '/register',
-      component: UserRegister
+      component: UserRegister,
+    },
+    {
+      path: '/profile',
+      name: 'profile',
+      component: ProfileView
     }
   ],
 })
