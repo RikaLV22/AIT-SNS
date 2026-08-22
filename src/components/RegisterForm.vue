@@ -14,17 +14,17 @@
     <input
      v-model="name"
      type="text"
-     placeholder="名前"
+     placeholder="ユーザー名"
     >
     <input
      v-model="username"
      type="text"
-     placeholder="ユーザー名"
+     placeholder="@ユーザー名"
     >
     <input
      v-model="email"
      type="email"
-     placeholder="メールアドレス（t○○○○○@aitech.ac.jp）"
+     placeholder="大学のメールアドレス"
     >
     <input
      v-model="password"
@@ -107,8 +107,8 @@
             }
          }
       )
-
-      alert(response.data.mesage)
+         // messageがmesageになってたぞ！↓
+      alert(response.data.message)
 
       router.push("/login")
    } catch (error) {
