@@ -2,7 +2,6 @@
 
   <div class="timeline-page">
 
-
     <transition name="newtweets">
 
       <button
@@ -31,13 +30,7 @@
 
     </div>
 
-    
-
   <SidePanel />
-
-      
-
-
 
     <!-- タイムライン外 固定ボタン -->
     <button
@@ -46,8 +39,6 @@
     >
       投稿
     </button>
-
-
 
     <!-- モーダルはここ -->
 
@@ -60,8 +51,6 @@
       />
 
     </transition>
-
-
 
     <transition name="modal">
 
@@ -79,11 +68,9 @@
 
     </transition>
 
-
   </div>
 
 </template>
-
 
 
 <script setup>
@@ -105,7 +92,6 @@ const hasNewTweets = ref(false)
 const timelineContaier = ref(null)
 let timelineSubscription = null
 const loadNewTweets = async () =>{
-
 
   try {
     const res = await api.get(
@@ -208,8 +194,6 @@ onMounted(() => {
 
 })
 
-
-
 onUnmounted(() => {
 
   if (timelineSubscription) {
@@ -242,7 +226,6 @@ const openReplyModal = (reply) => {
   selectedTweet.value = reply
 
 }
-
 
 const backTweet = () => {
 
@@ -381,7 +364,6 @@ const deleteTweet = async (id) => {
   z-index: 3000;
 }
 
-
 .post-button {
   position: fixed;
   bottom: 20px;
@@ -447,7 +429,6 @@ const deleteTweet = async (id) => {
   opacity: 0;
 }
 
-
 .modal-enter-from .modal,
 .modal-leave-to .modal {
   transform: translateY(20px) scale(0.95);
@@ -458,12 +439,10 @@ const deleteTweet = async (id) => {
   transition: all 0.3s ease;
 }
 
-
 :deep(.modal-enter-from),
 :deep(.modal-leave-to) {
   opacity: 0;
 }
-
 
 :deep(.modal-enter-from .modal),
 :deep(.modal-leave-to .modal) {
@@ -474,7 +453,6 @@ const deleteTweet = async (id) => {
 .modal-leave-active {
   transition: all 0.3s ease;
 }
-
 
 .modal-enter-from,
 .modal-leave-to {
@@ -487,7 +465,6 @@ const deleteTweet = async (id) => {
   opacity: 0;
 }
 
-
 .modal-enter-from :deep(.modal),
 .modal-leave-to :deep(.modal) {
   transform: translateY(30px) scale(0.95);
@@ -497,7 +474,6 @@ const deleteTweet = async (id) => {
 .modal-leave-active {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
-
 
 .modal-enter-from,
 .modal-leave-to {
@@ -517,8 +493,6 @@ const deleteTweet = async (id) => {
 
 }
 
-
-
 .timeline-container {
 
   width:600px;
@@ -530,62 +504,32 @@ const deleteTweet = async (id) => {
   backdrop-filter:blur(18px);
 
 }
-
-
-
 /* タイムライン外の固定ボタン */
 
 .post-button {
-
   position:fixed;
-
   left:calc(50% + 330px);
-
   bottom:40px;
-
-
   width:100px;
-
   height:50px;
-
-
   border:none;
-
   border-radius:25px;
-
-
   background:#1d9bf0;
-
   color:white;
-
   font-size:16px;
-
   font-weight:bold;
-
-
   cursor:pointer;
-
-
   box-shadow:
     0 8px 25px rgba(0,0,0,.2);
-
-
   z-index:900;
 
 }
 
-
-
 @media(max-width:900px){
-
   .post-button{
-
     left:auto;
-
     right:20px;
-
   }
-
 }
 
 .tweet-modal-enter-active,
@@ -593,24 +537,20 @@ const deleteTweet = async (id) => {
   transition: all 0.25s ease;
 }
 
-
 .tweet-modal-enter-from {
   opacity: 0;
   transform: translateY(20px) scale(0.96);
 }
-
 
 .tweet-modal-enter-to {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
 
-
 .tweet-modal-leave-from {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
-
 
 .tweet-modal-leave-to {
   opacity: 0;
@@ -622,31 +562,21 @@ const deleteTweet = async (id) => {
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-
   z-index: 99999;
-
   padding: 12px 24px;
-
   border: none;
   border-radius: 999px;
-
   background: white;
-
   color: #1d9bf0;
-
   font-size: 14px;
   font-weight: bold;
-
   cursor: pointer;
-
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
 }
 
 .new-tweets-notification:hover {
   transform: translateX(-50%) translateY(-2px);
 }
-
-
 /* 登場アニメーション */
 
 .newtweets-enter-active,

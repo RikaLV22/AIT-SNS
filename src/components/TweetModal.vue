@@ -36,6 +36,10 @@
           <span class="username">
             @{{ localTweet.user.username }}
           </span>
+
+          <span class="tweet-time">
+            · {{ formatDetailedTweetTime(localTweet.created_at) }}
+          </span>
         </div>
 
 
@@ -123,6 +127,10 @@
 
               <span class="username">
                 @{{r.user.username}}
+              </span>
+
+              <span class="tweet-time">
+                · {{ formatTweetTime(r.created_at) }}
               </span>
 
 
@@ -264,7 +272,6 @@ import {
   Trash2
 } from 'lucide-vue-next'
 
-
 const props = defineProps({
   tweet:Object,
   canBack: Boolean
@@ -283,7 +290,6 @@ const emit = defineEmits([
   'back',
   'delete'
 ])
-
 
 const localTweet = ref({...props.tweet})
 const replies = ref([])
@@ -313,7 +319,6 @@ watch(
   }
 )
 
-
 // 返信取得
 const fetchReplies = async()=>{
 
@@ -332,8 +337,6 @@ const fetchReplies = async()=>{
   }
 
 }
-
-
 
 // 親いいね
 const toggleLike = async () => {
@@ -381,8 +384,6 @@ const toggleLike = async () => {
 
   }
 }
-
-
 
 // 親RT
 const toggleRetweet = async () => {
@@ -440,8 +441,6 @@ const toggleRetweet = async () => {
   }
 }
 
-
-
 // 親ツイート返信
 // 親ツイート返信モーダル表示
 const replyTweet = ()=>{
@@ -463,8 +462,6 @@ const createReply = async()=>{
     ? replyTarget.value.id
     : localTweet.value.id
 
-
-
   const res = await api.post(
     `/tweets/${targetId}/reply`,
     {
@@ -474,13 +471,10 @@ const createReply = async()=>{
     }
   )
 
-
-
   // 親ツイートへの返信なら一覧に追加
   if(!replyTarget.value){
 
     replies.value.unshift(res.data)
-
 
     localTweet.value = {
       ...localTweet.value,
@@ -488,12 +482,9 @@ const createReply = async()=>{
         (localTweet.value.replies_count || 0) + 1
     }
 
-
     emit("update", localTweet.value)
 
   }
-
-
 
   replyText.value = ""
 
@@ -502,7 +493,6 @@ const createReply = async()=>{
   showReplyModal.value = false
 
 }
-
 
 // リプライ返信フォーム開閉
 const openReplyForm = (reply) => {
@@ -517,52 +507,31 @@ const openReplyForm = (reply) => {
 
 }
 
-
-
-// リプライ作成
-
-
-
 // リプライいいね
 const toggleReplyLike = async(r)=>{
 
   const before = r.liked
 
-
   if(before){
-
     await api.delete(`/tweets/${r.id}/like`)
-
   }else{
-
     await api.post(`/tweets/${r.id}/like`)
-
   }
 
-
   r.liked = !before
-
   r.likes_count += before ? -1 : 1
-
-
   r.likeAnim = true
 
-
   setTimeout(()=>{
-
     r.likeAnim = false
-
   },300)
 
 }
-
-
 
 // リプライRT
 const toggleReplyRetweet = async (r) => {
 
   const before = r.retweeted
-
 
   try {
 
@@ -580,11 +549,8 @@ const toggleReplyRetweet = async (r) => {
 
     }
 
-
     r.retweeted = !before
-
     r.retweets_count += before ? -1 : 1
-
 
     // アニメーション発火
     r.rtAnim = false
@@ -593,13 +559,11 @@ const toggleReplyRetweet = async (r) => {
 
     r.rtAnim = true
 
-
     setTimeout(()=>{
 
       r.rtAnim = false
 
     },400)
-
 
   } catch(e){
 
@@ -638,6 +602,39 @@ const deleteReply = async (reply) => {
   } catch (error) {
     console.error('返信の削除に失敗しました:', error)
   }
+}
+
+const formatTweetTime = (createdAt) => {
+  if (!createdAt) return ''
+
+  const created = new Date(createdAt)
+  const now = new Date()
+
+  const diff = now - created
+  const seconds = Math.floor(diff / 1000)
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  const days = Math.floor(hours / 24)
+
+  if (seconds < 60) return 'たった今'
+  if (minutes < 60) return `${minutes}分前`
+  if (hours < 24) return `${hours}時間前`
+  if (days < 7) return `${days}日前`
+
+  return `${created.getMonth() + 1}月${created.getDate()}日`
+}
+
+const formatDetailedTweetTime = (createdAt) => {
+  if (!createdAt) return ''
+
+  const date = new Date(createdAt)
+  const year = date.getFullYear()
+  const month = date.getMonth() +1
+  const day = date.getDate()
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMonth()).padStart(2, '0')
+
+  return `${year}年${month}月${day}日 ${hours}:${minutes}`
 }
 </script>
 
@@ -779,6 +776,7 @@ const deleteReply = async (reply) => {
 
 .username{
   color:#777;
+  font-size: 14px;
 }
 
 .body{
@@ -888,13 +886,11 @@ const deleteReply = async (reply) => {
    返信モーダル transition
 ===================== */
 
-
 .reply-modal-enter-active,
 .reply-modal-leave-active{
   transition:
     opacity .25s ease;
 }
-
 
 .reply-modal-enter-active .reply-modal,
 .reply-modal-leave-active .reply-modal{
@@ -903,12 +899,10 @@ const deleteReply = async (reply) => {
     opacity .25s ease;
 }
 
-
 .reply-modal-enter-from,
 .reply-modal-leave-to{
   opacity:0;
 }
-
 
 .reply-modal-enter-from .reply-modal,
 .reply-modal-leave-to .reply-modal{
@@ -917,7 +911,6 @@ const deleteReply = async (reply) => {
     translateY(20px)
     scale(.95);
 }
-
 
 .reply-modal-enter-to .reply-modal,
 .reply-modal-leave-from .reply-modal{
@@ -970,5 +963,10 @@ const deleteReply = async (reply) => {
 .modal,
 .reply-modal {
   color: #000;
+}
+
+.tweet-time {
+  color: #777;
+  font-size: 14px;
 }
 </style>

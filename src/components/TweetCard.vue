@@ -11,7 +11,9 @@
       <Repeat2 :size="15" />
 
       <span>
-        {{ props.retweetUser.name }}さんがリツイートしました
+        {{ props.retweetUser.name }}さんが
+        {{ formatTweetTime(props.retweetUser.created_at) }}
+        リツイートしました
       </span>
     </div>
 
@@ -24,6 +26,10 @@
 
         <span class="username">
           @{{ localTweet.user.username }}
+        </span>
+
+        <span class="tweet-time">
+          ・{{ formatTweetTime(localTweet.created_at) }}
         </span>
       </div>
 
@@ -179,6 +185,10 @@
                       @{{ user.username }}
                     </span>
 
+                    <span class="interaction-user-time">
+                      {{ formatDetailedTime(user.created_at) }}
+                    </span>
+
                   </div>
 
                 </div>
@@ -242,6 +252,10 @@
                       @{{ user.username }}
                     </span>
 
+                    <span class="interaction-user-time">
+                      {{ formatDetailedTime(user.created_at) }}
+                    </span>
+
                   </div>
 
                 </div>
@@ -301,12 +315,12 @@ onMounted(async()=>{
 watch(
   () => props.tweet,
   (newVal) => {
+    console.log("created_at:", newVal.created_at)
     localTweet.value = {
       ...newVal
     }
   }
 )
-
 
 const toggleLike = async () => {
 
@@ -349,8 +363,6 @@ const toggleLike = async () => {
 
   }
 }
-
-
 
 const toggleRetweet = async () => {
 
@@ -418,6 +430,54 @@ const replyTweet = () => {
 }
 
 const rtAnim = ref(false)
+
+const formatTweetTime = (createdAt) => {
+  if (!createdAt) return ''
+
+  const created = new Date(createdAt)
+  const now = new Date()
+  const diff = now - created
+  const seconds = Math.floor(diff / 1000)
+  const minutes = Math.floor(seconds / 60)
+  const hours = Math.floor(minutes / 60)
+  const days = Math.floor(hours / 24)
+
+  if (seconds < 60) {
+    return 'たった今'
+  }
+
+  if (minutes < 60) {
+    return `${minutes}分前`
+  }
+
+  if (hours < 24) {
+    return `${hours}時間前`
+  }
+
+  if (days < 7) {
+    return `${days}日前`
+  }
+
+  const month = created.getMonth() + 1
+  const day = created.getDate()
+
+  return `${month}月${day}日`
+
+}
+
+const formatDetailedTime = (createdAt) => {
+  if (!createdAt) return ''
+
+  const date = new Date(createdAt)
+
+  const year = date.getFullYear()
+  const month = date.getMonth() + 1
+  const day = date.getDate()
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+
+  return `${year}年${month}月${day}日 ${hours}:${minutes}`
+}
 </script>
 
 <style scoped>
@@ -631,7 +691,6 @@ const rtAnim = ref(false)
   overflow: hidden;
 }
 
-
 /* =================================
    ヘッダー
 ================================= */
@@ -644,11 +703,9 @@ const rtAnim = ref(false)
   margin-bottom: 15px;
 }
 
-
 :global(.interaction-modal-header h3) {
   margin: 0;
 }
-
 
 /* =================================
    閉じるボタン
@@ -671,7 +728,6 @@ const rtAnim = ref(false)
   align-items: center;
   justify-content: center;
 }
-
 
 :global(.interaction-close:hover) {
   background: rgba(0,0,0,.08);
@@ -698,14 +754,12 @@ const rtAnim = ref(false)
   transition: .2s;
 }
 
-
 :global(.interaction-user:hover) {
   transform: translateY(-3px);
 
   box-shadow:
     0 12px 25px rgba(0,0,0,.2);
 }
-
 
 :global(.interaction-user-info) {
   display: flex;
@@ -714,7 +768,6 @@ const rtAnim = ref(false)
 
   gap: 4px;
 }
-
 
 :global(.interaction-user-info strong) {
   font-size: 15px;
@@ -809,13 +862,24 @@ const rtAnim = ref(false)
   gap: 4px;
 }
 
+:global(.interaction-modal) {
+  color: #000;
+}
+
+:global(.interaction-modal h3) {
+  color: #000;
+}
+
 :global(.interaction-user-info strong) {
-  font-size: 15px;
+  color: #000;
 }
 
 :global(.interaction-user-info span) {
-  color: #777;
-  font-size: 13px;
+  color: #536471;
+}
+
+:global(.interaction-user-time) {
+  color: #536471;
 }
 
 .engagement-info {
@@ -910,5 +974,15 @@ const rtAnim = ref(false)
 
 .tweet-card {
   color: #000;
+}
+
+.tweet-time {
+  color: #536471;
+  font-size: 14px;
+}
+
+.interaction-user-time {
+  color: #536471;
+  font-size: 12px;
 }
 </style>
