@@ -5,6 +5,7 @@ import TimeLine from '../views/TimeLine.vue'
 import LoginView from '../views/LoginView.vue'
 import UserRegister from '../views/UserRegister.vue'
 import ProfileView from '../views/ProfileView.vue'
+import UserProfile from '../views/UserProfile.vue'
 import ConfirmView from '../views/ConfirmView.vue'
 
 const router = createRouter({
@@ -27,7 +28,7 @@ const router = createRouter({
       path: '/timeline',
       name: 'timeline',
       component: TimeLine,
-      meta: { requiresAuth: true }
+      
     },
 
     {
@@ -39,8 +40,15 @@ const router = createRouter({
     {
       path: '/profile',
       name: 'profile',
-      component: ProfileView,
-      meta: { requiresAuth: true }
+      component: UserProfile,
+      
+    },
+
+    {
+      path: '/users/:id',
+      name: 'user-profile',
+      component: UserProfile,
+      
     },
 
     {

@@ -22,7 +22,11 @@
     >
     
       <div class="tweet-header">
-        <strong>{{ localTweet.user.name }}</strong>
+        <strong
+          class="tweet-user-name"
+          @click.stop="openUserProfile">
+            {{ localTweet.user.name }}
+        </strong>
 
         <span class="username">
           @{{ localTweet.user.username }}
@@ -273,6 +277,7 @@
 <script setup>
 import { ref, watch, nextTick, onMounted} from 'vue'
 import api from '@/api/axios'
+import { useRouter }from 'vue-router'
 import {
   Heart,
   MessageCircle,
@@ -288,6 +293,7 @@ const props = defineProps({
   },
   deleteTweet: Function
 })
+const router = useRouter()
 
 const emit = defineEmits(['open', 'update', 'delete', 'reply','retweet'])
 const localTweet = ref({ ...props.tweet })
@@ -427,6 +433,9 @@ const replyTweet = () => {
     localTweet.value
   )
 
+}
+const openUserProfile = () => {
+  router.push(`/users/${localTweet.value.user.id}`)
 }
 
 const rtAnim = ref(false)
@@ -984,5 +993,13 @@ const formatDetailedTime = (createdAt) => {
 .interaction-user-time {
   color: #536471;
   font-size: 12px;
+}
+
+.tweet-user-name {
+  cursor: pointer;
+}
+
+.tweet-user-name:hover {
+  text-decoration: underline;
 }
 </style>

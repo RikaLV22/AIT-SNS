@@ -11,7 +11,7 @@
             <button
                 class="menu-button"
                 @click="goProfile">
-                <User class="menu-icon"/>
+                
                     プロフィール
             </button>
             <button
@@ -46,18 +46,29 @@
 </template>
 
 <script setup>
+    import api from "@/api/axios"
     import { useRouter } from "vue-router"
     import {
-        User,
         Heart,
         CircleHelp,
         Settings
     } from "lucide-vue-next"
     
     const router = useRouter()
-    const goProfile = () => {
-        router.push("/profile")
-    }
+    const goProfile = async () => {
+  console.log("プロフィールボタン押された")
+
+  try {
+    const res = await api.get("/me")
+
+    console.log("現在のユーザー:", res.data)
+
+    router.push(`/users/${res.data.id}`)
+  } catch (error) {
+    console.error("プロフィール取得エラー:", error)
+  }
+}
+
     const goLikes = () => {
         router.push("/likes")
     }
@@ -92,16 +103,11 @@
     }
     .logo {
         font-family: 'Roboto Condensed', sans-serif;
-
         margin: 0 0 45px 0;
-
         line-height: 0.85;
-
         white-space: nowrap;
-
         transform: scaleX(1.12);
         transform-origin: left center;
-
         text-shadow:
             0 2px 12px rgba(0, 0, 0, 0.45);
     }
@@ -109,20 +115,15 @@
     .logo-main {
         font-size: 46px;
         font-weight: 300;
-
         letter-spacing: -3px;
-
         color: #ffffff;
     }
 
     .logo-sub {
         margin-left: 8px;
-
         font-size: 30px;
         font-weight: 300;
-
         letter-spacing: -1px;
-
         color: #00cfff;
     }
     .menu {
