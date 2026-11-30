@@ -1,4 +1,3 @@
-<!-- ここは触っちゃいかん -->
 <template> 
   <router-view />
 </template>

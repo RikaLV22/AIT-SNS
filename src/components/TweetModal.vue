@@ -638,248 +638,357 @@ const formatDetailedTweetTime = (createdAt) => {
 }
 </script>
 
+
 <style scoped>
 
-.reply-overlay{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.15);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  z-index:2000;
-  backdrop-filter:blur(5px);
+/* =====================
+   返信モーダル背景
+===================== */
+
+.reply-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.15);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  backdrop-filter: blur(5px);
 }
 
-.reply-modal{
-  width:500px;
-  max-width:90%;
-  box-sizing:border-box;
-  background:rgba(255, 255, 255, 0);
-  backdrop-filter:blur(40px);
-  -webkit-backdrop-filter:blur(30px);
-  border:1px solid rgba(255,255,255,.6);
-  border-radius:24px;
-  padding:20px;
-  box-shadow:0 25px 50px rgba(0,0,0,.2);
+/* =====================
+   返信モーダル
+===================== */
+
+.reply-modal {
+  width: 500px;
+  max-width: 90%;
+  box-sizing: border-box;
+  background: var(--panel-bg);
+  color: var(--text-color);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
 }
 
-.reply-modal textarea{
-  width:100%;
-  height:120px;
-  box-sizing:border-box;
-  border:none;
-  outline:none;
-  border-radius:15px;
-  padding:15px;
-  font-size:15px;
-  background:rgba(255,255,255,.45);
-  resize:none;
+.reply-modal textarea {
+  width: 100%;
+  height: 120px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  outline: none;
+  border-radius: 15px;
+  padding: 15px;
+  font-size: 15px;
+  color: var(--text-color);
+  background: var(--bg-color);
+  resize: none;
 }
 
-.reply-modal-actions{
-  display:flex;
-  justify-content:flex-end;
-  gap:15px;
-  margin-top:15px;
+.reply-modal textarea::placeholder {
+  color: var(--muted-text-color);
 }
 
-.reply-modal-actions button{
-  border:none;
-  border-radius:12px;
-  padding:8px 18px;
-  cursor:pointer;
-  background:rgba(255,255,255,.5);
-  transition:.2s;
+.reply-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 15px;
 }
 
-.reply-modal-actions button:hover{
-  transform:scale(1.05);
-  background:rgba(255,255,255,.8);
+.reply-modal-actions button {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 8px 18px;
+  cursor: pointer;
+  color: var(--text-color);
+  background: var(--bg-color);
+  transition: 0.2s;
 }
 
-.overlay{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.12);
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  z-index:1000;
+.reply-modal-actions button:hover {
+  transform: scale(1.05);
+  background: var(--border-color);
 }
 
-.modal{
-  width:600px;
-  max-width:90%;
-  background:rgba(255,255,255,.219);
-  backdrop-filter:blur(40px);
-  -webkit-backdrop-filter:blur(30px);
-  border:1px solid rgba(255,255,255,.6);
-  border-radius:24px;
-  padding:20px;
-  box-shadow:0 25px 60px rgba(0,0,0,.329),inset 0 0 30px rgba(255,255,255,.2);
-  position:relative;
+/* =====================
+   モーダル背景
+===================== */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.12);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
+
+/* =====================
+   ツイート詳細モーダル
+===================== */
+
+.modal {
+  width: 600px;
+  max-width: 90%;
+  background: var(--panel-bg);
+  color: var(--text-color);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid var(--border-color);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+  position: relative;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* モーダル表示アニメーション */
 
 .modal-enter-active,
-.modal-leave-active{
-  transition:.3s ease;
+.modal-leave-active {
+  transition: 0.3s ease;
 }
 
 .modal-enter-from,
-.modal-leave-to{
-  opacity:0;
-  transform:translateY(20px) scale(.95);
+.modal-leave-to {
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
 }
 
 .modal-enter-to,
-.modal-leave-from{
-  opacity:1;
-  transform:translateY(0) scale(1);
+.modal-leave-from {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
-.modal-top{
-  position:absolute;
-  top:15px;
-  right:15px;
-  display:flex;
-  gap:8px;
-  z-index:10;
+/* =====================
+   戻る・閉じるボタン
+===================== */
+
+.modal-top {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  gap: 8px;
+  z-index: 10;
 }
 
 .back,
-.close{
-  width:36px;
-  height:36px;
-  border:none;
-  border-radius:50%;
-  background:transparent;
-  font-size:24px;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
+.close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .back:hover,
-.close:hover{
-  background:rgba(0,0,0,.08);
+.close:hover {
+  background: var(--border-color);
 }
 
-.header{
-  display:flex;
-  gap:8px;
-  align-items:center;
-  margin-bottom:15px;
-  padding-right:80px;
+/* =====================
+   ツイート情報
+===================== */
+
+.header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-right: 80px;
+  color: var(--text-color);
 }
 
-.username{
-  color:#777;
+.username {
+  color: var(--muted-text-color);
   font-size: 14px;
 }
 
-.body{
-  margin-bottom:20px;
+.body {
+  margin-bottom: 20px;
+  color: var(--text-color);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.actions{
-  display:flex;
-  gap:25px;
+.tweet-time {
+  color: var(--muted-text-color);
+  font-size: 14px;
+}
+
+/* =====================
+   アクションボタン
+===================== */
+
+.actions {
+  display: flex;
+  gap: 25px;
 }
 
 .actions button,
-.reply-actions button{
-  border:none;
-  background:none;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  gap:6px;
-  color:#536471;
-  transition:.2s;
-  padding:6px 8px;
-  border-radius:8px;
+.reply-actions button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  /* 通常時の文字・アイコンの色 */
+  color: var(--text-color);
+
+  transition: all 0.2s ease;
+  padding: 6px 8px;
+  border-radius: 8px;
 }
 
 .actions button:hover,
-.reply-actions button:hover{
-  background:rgba(0,0,0,.05);
-  transform:scale(1.05);
+.reply-actions button:hover {
+  background: var(--border-color);
+  transform: scale(1.05);
 }
 
 .actions button svg,
-.reply-actions button svg{
-  transition:.2s;
+.reply-actions button svg {
+  transition: 0.2s;
 }
 
 .actions button:hover svg,
-.reply-actions button:hover svg{
-  transform:scale(1.2);
+.reply-actions button:hover svg {
+  transform: scale(1.2);
 }
 
+/* ホバー時の色 */
+
 .actions button:nth-child(1):hover,
-.reply-actions button:nth-child(1):hover{
-  color:#1d9bf0;
+.reply-actions button:nth-child(1):hover {
+  color: #1d9bf0;
 }
 
 .actions button:nth-child(2):hover,
-.reply-actions button:nth-child(2):hover{
-  color:#00ba7c;
+.reply-actions button:nth-child(2):hover {
+  color: #00ba7c;
 }
 
 .actions button:nth-child(3):hover,
-.reply-actions button:nth-child(3):hover{
-  color:#f91880;
+.reply-actions button:nth-child(3):hover {
+  color: #f91880;
 }
 
-.replies{
-  margin-top:20px;
-  max-height:400px;
-  overflow-y:auto;
+/* =====================
+   返信一覧
+===================== */
+
+.replies {
+  margin-top: 20px;
+  max-height: 400px;
+  overflow-y: auto;
 }
 
-.reply{
-  background:rgba(255,255,255,.35);
-  border-radius:14px;
-  padding:12px;
-  margin-bottom:10px;
-  transition:.2s;
+.reply {
+  background: color-mix(
+    in srgb,
+    var(--bg-color) 55%,
+    var(--panel-bg)
+  );
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.reply:hover{
-  transform:translateY(-3px);
-  box-shadow:0 12px 25px rgba(0,0,0,.2);
+.reply:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
 }
 
-.reply-actions{
-  display:flex;
-  gap:15px;
-  margin-top:8px;
+.reply-content {
+  color: var(--text-color);
 }
 
-.retweeted-icon{
-  color:#00ba7c;
+.reply-content p {
+  color: var(--text-color);
 }
 
-.rotate-retweet{
-  animation:retweetSpin .4s ease;
+.reply-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 8px;
 }
 
-@keyframes retweetSpin{
-  0%{transform:scale(1) rotate(0)}
-  50%{transform:scale(1.3) rotate(180deg)}
-  100%{transform:scale(1) rotate(360deg)}
+/* =====================
+   リツイート
+===================== */
+
+.retweeted-icon {
+  color: #00ba7c;
 }
 
-.icon-pop{
-  animation:pop .25s ease;
+.rotate-retweet {
+  animation: retweetSpin 0.4s ease;
 }
 
-@keyframes pop{
-  0%{transform:scale(1)}
-  50%{transform:scale(1.4)}
-  100%{transform:scale(1)}
+@keyframes retweetSpin {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+
+  50% {
+    transform: scale(1.3) rotate(180deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(360deg);
+  }
+}
+
+/* =====================
+   いいねアニメーション
+===================== */
+
+.icon-pop {
+  animation: pop 0.25s ease;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.4);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* =====================
@@ -887,86 +996,68 @@ const formatDetailedTweetTime = (createdAt) => {
 ===================== */
 
 .reply-modal-enter-active,
-.reply-modal-leave-active{
-  transition:
-    opacity .25s ease;
+.reply-modal-leave-active {
+  transition: opacity 0.25s ease;
 }
 
 .reply-modal-enter-active .reply-modal,
-.reply-modal-leave-active .reply-modal{
+.reply-modal-leave-active .reply-modal {
   transition:
-    transform .25s ease,
-    opacity .25s ease;
+    transform 0.25s ease,
+    opacity 0.25s ease;
 }
 
 .reply-modal-enter-from,
-.reply-modal-leave-to{
-  opacity:0;
+.reply-modal-leave-to {
+  opacity: 0;
 }
 
 .reply-modal-enter-from .reply-modal,
-.reply-modal-leave-to .reply-modal{
-  opacity:0;
-  transform:
-    translateY(20px)
-    scale(.95);
+.reply-modal-leave-to .reply-modal {
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
 }
 
 .reply-modal-enter-to .reply-modal,
-.reply-modal-leave-from .reply-modal{
-  opacity:1;
-  transform:
-    translateY(0)
-    scale(1);
+.reply-modal-leave-from .reply-modal {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
-.actions{
-  display:flex;
-  gap:25px;
+/* =====================
+   削除ボタン
+===================== */
+
+.delete-button:hover {
+  color: #f4212e;
+  background: rgba(244, 33, 46, 0.1);
 }
 
-.actions button{
-  border:none;
-  background:none;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  gap:6px;
-  color:#536471;
-  transition:all .2s ease;
-  padding:6px 8px;
-  border-radius:8px;
+.delete-button svg {
+  transition: transform 0.2s ease;
 }
 
-.actions button:hover{
-  background:rgba(0,0,0,.05);
-  transform:scale(1.05);
+.delete-button:hover svg {
+  transform: scale(1.15);
 }
 
-.delete-button:hover{
-  color:#f4212e;
-  background:rgba(244,33,46,.1);
-}
-
-.delete-button svg{
-  transition:transform .2s ease;
-}
-
-.delete-button:hover svg{
-  transform:scale(1.15);
-}
-
-.tweet-card {
-  color: #000;
-}
+/* =====================
+   最終的なテーマカラー統一
+===================== */
 
 .modal,
 .reply-modal {
-  color: #000;
+  color: var(--text-color);
 }
 
-.tweet-time {
-  color: #777;
-  font-size: 14px;
+.actions button,
+.reply-actions button {
+  color: var(--text-color);
 }
+
+.username,
+.tweet-time {
+  color: var(--muted-text-color);
+}
+
 </style>

@@ -345,236 +345,376 @@ onMounted(async () => {
 })
 </script>
 
+
 <style scoped>
+/* =========================
+   プロフィール全体
+========================= */
 
 .profile-page {
-  min-height: 100vh;
-  background: #000;
-  color: #fff;
+    min-height: 100vh;
+    background: var(--bg-color);
+    color: var(--text-color);
 }
 
 .profile-content {
-  margin-left: 300px;
-  width: calc(100% - 300px);
-  max-width: 900px;
-  border-left: 1px solid #333;
-  border-right: 1px solid #333;
-  min-height: 100vh;
+    margin-left: 300px;
+    width: calc(100% - 300px);
+    min-height: 100vh;
+    border-left: 1px solid var(--border-color);
 }
 
+/* =========================
+   ヘッダー
+========================= */
+
 .profile-header {
-  height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 0 20px;
-  border-bottom: 1px solid #333;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    height: 70px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 0 20px;
+
+    background: var(--bg-color);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
+    border-bottom: 1px solid var(--border-color);
 }
 
 .profile-header h1 {
-  margin: 0;
-  font-size: 20px;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-color);
 }
 
 .post-count {
-  color: #888;
-  font-size: 13px;
+    font-size: 13px;
+    color: var(--muted-text-color);
 }
 
 .back-button {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 25px;
-  cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-color);
+    font-size: 25px;
+    cursor: pointer;
 }
+
+.back-button:hover {
+    background: var(--border-color);
+}
+
+/* =========================
+   カバー画像
+========================= */
 
 .cover {
-  height: 180px;
-  background: #333;
+    height: 220px;
+    background: linear-gradient(
+        135deg,
+        #60a5fa,
+        #a78bfa,
+        #34d399
+    );
 }
+
+/* =========================
+   プロフィール情報
+========================= */
 
 .profile-info {
-  position: relative;
-  padding: 20px;
+    position: relative;
+    padding: 20px 30px 25px;
 }
+
+/* プロフィールアイコン */
 
 .profile-icon {
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  background: #777;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 75px;
-  border: 4px solid #000;
-  margin-top: -70px;
+    position: absolute;
+    top: -75px;
+    left: 30px;
+
+    width: 150px;
+    height: 150px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 2;
+
+    background-color: var(--bg-color);
+    border: none;
+    border-radius: 50%;
+
+    color: var(--text-color);
+    font-size: 80px;
+
+    box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.18),
+        0 0 28px rgba(255, 255, 255, 0.14),
+        0 0 45px rgba(255, 255, 255, 0.08),
+        0 5px 15px rgba(0, 0, 0, 0.3);
+
+    box-sizing: border-box;
 }
 
+/* ユーザー情報 */
+
 .user-info {
-  margin-top: 15px;
+    margin-top: 65px;
 }
 
 .user-info h2 {
-  margin: 0;
-  font-size: 22px;
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--text-color);
 }
 
 .username {
-  color: #888;
-  margin: 5px 0;
+    margin: 3px 0 20px;
+    color: var(--muted-text-color);
 }
 
 .bio {
-  margin-top: 15px;
+    font-size: 16px;
+    margin-bottom: 18px;
+    color: var(--text-color);
 }
 
+/* =========================
+   フォロー情報
+========================= */
+
 .follow-info {
-  display: flex;
-  gap: 25px;
-  margin-top: 20px;
-  color: #aaa;
+    display: flex;
+    gap: 20px;
+    font-size: 14px;
+    color: var(--muted-text-color);
+    margin-top: 20px;
 }
 
 .follow-info strong {
-  color: #fff;
+    color: var(--text-color);
 }
 
-.profile-tabs {
-  display: flex;
-  border-bottom: 1px solid #333;
-}
-
-.profile-tabs button {
-  flex: 1;
-  padding: 18px;
-  background: none;
-  border: none;
-  color: #888;
-  cursor: pointer;
-}
-
-.profile-tabs button.active {
-  color: white;
-  border-bottom: 3px solid white;
-}
-
-.posts {
-  width: 100%;
-}
-
-.empty-message {
-  text-align: center;
-  color: #777;
-  padding: 50px 20px;
-}
 .follow-info span {
-  cursor: pointer;
+    cursor: pointer;
 }
 
 .follow-info span:hover {
-  text-decoration: underline;
+    text-decoration: underline;
 }
+
+/* =========================
+   フォローボタン
+========================= */
+
+.follow-button {
+    float: right;
+    padding: 10px 20px;
+
+    border: 1px solid var(--accent-color);
+    border-radius: 999px;
+
+    background: var(--accent-color);
+    color: white;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.follow-button:hover {
+    opacity: 0.85;
+}
+
+/* =========================
+   プロフィールタブ
+========================= */
+
+.profile-tabs {
+    display: flex;
+    height: 60px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.profile-tabs button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted-text-color);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+}
+
+.profile-tabs button:hover {
+    background: var(--border-color);
+}
+
+.profile-tabs button.active {
+    color: var(--text-color);
+    border-bottom: none;
+}
+
+.profile-tabs button.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 25%;
+    width: 50%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--accent-color);
+}
+
+/* =========================
+   投稿一覧
+========================= */
+
+.posts {
+    width: 100%;
+    min-height: 300px;
+}
+
+.posts :deep(.tweet-card) {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.empty-message {
+    text-align: center;
+    color: var(--muted-text-color);
+    padding: 60px 30px;
+}
+
+/* =========================
+   モーダル共通
+========================= */
 
 .modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
 
-  display: flex;
-  justify-content: center;
-  align-items: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
-  z-index: 1000;
+    z-index: 1000;
 }
 
+/* =========================
+   フォロー・フォロワー一覧
+========================= */
+
 .follow-modal {
-  width: 500px;
-  max-width: 90%;
-  max-height: 70vh;
+    width: 500px;
+    max-width: 90%;
+    max-height: 70vh;
 
-  background: #111;
-  border: 1px solid #333;
-  border-radius: 16px;
+    background: var(--panel-bg);
+    color: var(--text-color);
 
-  overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+
+    overflow-y: auto;
 }
 
 .follow-modal-header {
-  position: sticky;
-  top: 0;
+    position: sticky;
+    top: 0;
 
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-  padding: 18px 20px;
+    padding: 18px 20px;
 
-  background: #111;
-  border-bottom: 1px solid #333;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .follow-modal-header h2 {
-  margin: 0;
-  font-size: 20px;
+    margin: 0;
+    font-size: 20px;
 }
 
 .close-button {
-  border: none;
-  background: none;
-  color: white;
-
-  font-size: 28px;
-  cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-color);
+    font-size: 28px;
+    cursor: pointer;
 }
 
+.close-button:hover {
+    opacity: 0.7;
+}
+
+/* ユーザー一覧 */
+
 .follow-user {
-  display: flex;
-  align-items: center;
-  gap: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
 
-  padding: 15px 20px;
-
-  cursor: pointer;
+    padding: 15px 20px;
+    cursor: pointer;
 }
 
 .follow-user:hover {
-  background: #1d1d1d;
+    background: var(--border-color);
 }
 
 .follow-user-icon {
-  width: 50px;
-  height: 50px;
+    width: 50px;
+    height: 50px;
 
-  border-radius: 50%;
-  background: #555;
+    border-radius: 50%;
+    background: var(--bg-color);
+    border: 2px solid var(--border-color);
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    color: var(--text-color);
 
-  font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 28px;
+    flex-shrink: 0;
 }
 
 .follow-user-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
 }
 
 .follow-user-info strong {
-  color: white;
+    color: var(--text-color);
 }
 
 .follow-user-info span {
-  color: #888;
+    color: var(--muted-text-color);
 }
 
 .empty-follow {
-  text-align: center;
-  color: #777;
-  padding: 40px 20px;
+    text-align: center;
+    color: var(--muted-text-color);
+    padding: 40px 20px;
 }
-
 </style>

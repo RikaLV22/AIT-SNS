@@ -1,30 +1,39 @@
+
 <template>
-  <div
-    class="modal-overlay"
-    @click.self="$emit('close')"
-  >
-    <div class="modal">
+    <div
+        class="modal-overlay"
+        @click.self="$emit('close')"
+    >
+        <div class="modal">
 
-      <button
-        class="close"
-        @click="$emit('close')"
-      >
-        ×
-      </button>
+            <button
+                class="close"
+                @click="$emit('close')"
+            >
+                ×
+            </button>
 
-      <textarea
-        v-model="body"
-        placeholder="いまどうしてる？"
-      />
+            <textarea
+                v-model="body"
+                placeholder="いまどうしてる？"
+            ></textarea>
 
-      <div class="actions">
-        <button @click="postTweet">
-          投稿
-        </button>
-      </div>
+            <div class="actions">
+                <p v-if="errorMessage" class="error-message">
+                    {{ errorMessage }}
+                </p>
 
+                <button
+                    class="post-button"
+                    @click="postTweet"
+                    :disabled="loading"
+                >
+                    {{ loading ? '投稿中...' : '投稿' }}
+                </button>
+            </div>
+
+        </div>
     </div>
-  </div>
 </template>
 
 <script setup>
@@ -34,126 +43,149 @@ import axios from 'axios'
 const emit = defineEmits(['close', 'posted'])
 
 const body = ref('')
+const loading = ref(false)
+const errorMessage = ref('')
 
 const postTweet = async () => {
-  try {
-    await axios.post(
-      'http://localhost:3000/tweets',
-      {
-        tweet: {
-          body: body.value
-        }
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`
-        }
-      }
-    )
+    if (!body.value.trim()) {
+        errorMessage.value = '投稿内容を入力してください'
+        return
+    }
 
-    body.value = ''
+    if (loading.value) return
 
-    emit('posted')
-  } catch (error) {
-    console.error(error)
-  }
+    loading.value = true
+    errorMessage.value = ''
+
+    try {
+        await axios.post(
+            'http://localhost:3000/tweets',
+            {
+                tweet: {
+                    body: body.value
+                }
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            }
+        )
+
+        body.value = ''
+
+        emit('close')
+        emit('posted')
+
+    } catch (error) {
+        console.error('投稿エラー：', error)
+        errorMessage.value = '投稿に失敗しました。もう一度お試しください。'
+
+    } finally {
+        loading.value = false
+    }
 }
 </script>
 
 <style scoped>
-.form {
-  padding: 16px;
-  border-bottom: 1px solid #e6ecf0;
-  background: white;
-}
-
-textarea {
-  width: 100%;
-  border: none;
-  resize: none;
-  font-size: 20px;
-  outline: none;
-  min-height: 40px;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 10px;
-}
-
-button {
-  background: #1d9bf0;
-  color: white;
-  border: none;
-  padding: 10px 18px;
-  border-radius: 9999px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  opacity: 0.9;
-}
-
 .modal-overlay {
-  position: fixed;
-  inset: 0;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
 
-  background: rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  z-index: 2000;
-
-  backdrop-filter: blur(6px);
+    z-index: 2000;
+    backdrop-filter: blur(6px);
 }
 
 .modal {
-  width: 600px;
+    width: 600px;
+    max-width: calc(100% - 40px);
 
-  background: rgba(255, 255, 255, 0.4);
+    background: var(--panel-bg);
+    color: var(--text-color);
 
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 
-  border: 1px solid rgba(255,255,255,0.25);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
 
-  border-radius: 20px;
+    padding: 20px;
+    position: relative;
 
-  padding: 20px;
-
-  position: relative;
-
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
 .close {
-  display: none;
+    display: none;
 }
 
 textarea {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 120px;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 120px;
 
-  border: 1px solid rgba(255,255,255,0.25);
-  border-radius: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
 
-  background: rgba(255,255,255,0.25);
+    background: var(--bg-color);
+    color: var(--text-color);
 
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+    font-size: 20px;
 
-  font-size: 20px;
+    outline: none;
+    resize: none;
+    padding: 12px;
 
-  outline: none;
-  resize: none;
+    font-family: inherit;
+}
 
-  padding: 12px;
+textarea::placeholder {
+    color: var(--muted-text-color);
+}
 
-  color: #333;
+textarea:focus {
+    border-color: var(--accent-color);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.post-button {
+    background: var(--accent-color);
+    color: white;
+
+    border: none;
+    padding: 10px 18px;
+    border-radius: 9999px;
+
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: opacity 0.2s;
+}
+
+.post-button:hover {
+    opacity: 0.85;
+}
+
+.error-message {
+    color: #e0245e;
+    font-size: 14px;
+    margin: 0 auto 0 0;
+}
+
+.post-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 </style>

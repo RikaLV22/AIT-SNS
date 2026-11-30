@@ -564,79 +564,117 @@ const toggleFollow = async () => {
 
 </script>
     
+
 <style scoped>
 .profile-page {
     min-height: 100vh;
-    background: #ffffff;
+    background: var(--bg-color);
+    color: var(--text-color);
 }
+
 .profile-content {
     margin-left: 300px;
     width: calc(100% - 300px);
     min-height: 100vh;
-    border-left: 1px solid #e5e7eb;
+    border-left: 1px solid var(--border-color);
 }
+
 .profile-header {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 100;
+
     height: 70px;
     display: flex;
     align-items: center;
     gap: 15px;
     padding: 0 20px;
-    background: rgba(255,255,255,0.9);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid #e5e7eb
+
+    /* 背景を完全に不透明にする */
+    background: var(--bg-color);
+
+    /* 透過・ぼかしを無効にする */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
+    border-bottom: 1px solid var(--border-color);
 }
-profile-header h1 {
+
+.profile-header h1 {
     margin: 0;
     font-size: 20px;
     font-weight: 800;
 }
+
 .post-count {
     font-size: 13px;
-    color: #6b7280;
+    color: var(--muted-text-color);
 }
+
 .back-button {
     width: 40px;
     height: 40px;
     border: none;
     border-radius: 50%;
     background: transparent;
+    color: var(--text-color);
     font-size: 25px;
     cursor: pointer;
 }
+
 .back-button:hover {
-    background: #f3f4f6;
+    background: var(--border-color);
 }
+
 .cover {
     height: 220px;
     background: linear-gradient(
-    135deg,
-    #60a5fa,
-    #a78bfa,
-    #34d399
-  );
+        135deg,
+        #60a5fa,
+        #a78bfa,
+        #34d399
+    );
 }
+
 .profile-info {
     position: relative;
     padding: 20px 30px 25px;
 }
+
 .profile-icon {
     position: absolute;
     top: -75px;
     left: 30px;
     width: 150px;
     height: 150px;
+
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 5px solid white;
+
+    z-index: 2;
+
+    background-color: var(--bg-color);
+    opacity: 1;
+
+    /* 白い線をなくす */
+    border: none;
     border-radius: 50%;
-    background: #27272a;
-    color: white;
+
+    color: var(--text-color);
     font-size: 80px;
+    cursor: pointer;
+
+    /* 柔らかい白い光 */
+    box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.18),
+        0 0 28px rgba(255, 255, 255, 0.14),
+        0 0 45px rgba(255, 255, 255, 0.08),
+        0 5px 15px rgba(0, 0, 0, 0.3);
+
+    box-sizing: border-box;
 }
+
 .profile-icon img {
     width: 100%;
     height: 100%;
@@ -644,72 +682,87 @@ profile-header h1 {
     border-radius: 50%;
     display: block;
 }
+
 .profile-edit {
     float: right;
     padding: 10px 20px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--border-color);
     border-radius: 999px;
-    background: white;
+    background: var(--panel-bg);
+    color: var(--text-color);
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
 }
-.edit-profile:hover {
-    background: #f3f4f6;
+
+.profile-edit:hover {
+    background: var(--border-color);
 }
+
 .user-info {
     margin-top: 65px;
 }
+
 .user-info h2 {
     margin: 0;
     font-size: 25px;
     font-weight: 800;
 }
+
 .username {
     margin: 3px 0 20px;
-    color: #6b7280;
+    color: var(--muted-text-color);
 }
+
 .bio {
     font-size: 16px;
     margin-bottom: 18px;
 }
+
 .user-detail {
     display: flex;
     gap: 20px;
-    color: #6b7280;
+    color: var(--muted-text-color);
     font-size: 14px;
     margin-bottom: 18px;
 }
+
 .follow-info {
     display: flex;
     gap: 20px;
     font-size: 14px;
-    color: #6b7280;
+    color: var(--muted-text-color);
 }
+
 .follow-info strong {
-    color: #111827;
+    color: var(--text-color);
 }
+
 .profile-tabs {
     display: flex;
     height: 60px;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--border-color);
 }
+
 .tab {
     flex: 1;
     border: none;
     background: transparent;
-    color: #6b7280;
+    color: var(--muted-text-color);
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     position: relative;
 }
+
 .tab:hover {
-    background: #f3f4f6;
+    background: var(--border-color);
 }
+
 .tab.active {
-    color: #111827;
+    color: var(--text-color);
 }
+
 .tab.active::after {
     content: "";
     position: absolute;
@@ -718,40 +771,42 @@ profile-header h1 {
     width: 50%;
     height: 4px;
     border-radius: 999px;
-    background: #1d9bf0;
+    background: var(--accent-color);
 }
+
 .posts {
     min-height: 300px;
 }
+
 .empty-post {
     padding: 60px 30px;
     text-align: center;
 }
+
 .empty-post h2 {
     margin-bottom: 10px;
     font-size: 24px;
 }
+
 .empty-post p {
-    color: #6b7280;
+    color: var(--muted-text-color);
 }
 
 @media (max-width: 900px) {
-  .profile-content {
-    margin-left: 300px;
-    width: calc(100% - 300px);
-  }
+    .profile-content {
+        margin-left: 300px;
+        width: calc(100% - 300px);
+    }
 }
-.posts :deep(.tweet-card) {
 
-    border-bottom:
-        1px solid #e5e7eb;
+.posts :deep(.tweet-card) {
+    border-bottom: 1px solid var(--border-color);
 }
+
+/* モーダル共通 */
 .modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: rgba(0, 0, 0, 0.6);
 
     display: flex;
@@ -761,10 +816,13 @@ profile-header h1 {
     z-index: 1000;
 }
 
+/* プロフィール編集モーダル */
 .edit-modal {
     width: 500px;
     max-width: 90%;
-    background: #ffffff;
+    background: var(--panel-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: 24px;
 }
@@ -783,9 +841,14 @@ profile-header h1 {
 
 .close-button {
     border: none;
-    background: none;
+    background: transparent;
+    color: var(--text-color);
     font-size: 28px;
     cursor: pointer;
+}
+
+.close-button:hover {
+    opacity: 0.7;
 }
 
 .edit-form {
@@ -804,9 +867,23 @@ profile-header h1 {
 .edit-form input,
 .edit-form textarea {
     padding: 12px;
-    border: 1px solid #d4d4d8;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
+    background: var(--bg-color);
+    color: var(--text-color);
     font-size: 15px;
+    font-family: inherit;
+}
+
+.edit-form input::placeholder,
+.edit-form textarea::placeholder {
+    color: var(--muted-text-color);
+}
+
+.edit-form input:focus,
+.edit-form textarea:focus {
+    outline: none;
+    border-color: var(--accent-color);
 }
 
 .edit-form textarea {
@@ -821,8 +898,8 @@ profile-header h1 {
     border: none;
     border-radius: 999px;
 
-    background: #000000;
-    color: #ffffff;
+    background: var(--accent-color);
+    color: white;
 
     font-size: 16px;
     font-weight: bold;
@@ -833,6 +910,8 @@ profile-header h1 {
 .save-profile:hover {
     opacity: 0.8;
 }
+
+/* フォロー情報 */
 .follow-info span {
     cursor: pointer;
 }
@@ -841,24 +920,15 @@ profile-header h1 {
     text-decoration: underline;
 }
 
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    z-index: 1000;
-}
-
+/* フォロー・フォロワー一覧モーダル */
 .follow-modal {
     width: 500px;
     max-width: 90%;
     max-height: 70vh;
 
-    background: #fff;
+    background: var(--panel-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
     border-radius: 16px;
 
     overflow-y: auto;
@@ -874,19 +944,12 @@ profile-header h1 {
 
     padding: 18px 20px;
 
-    background: #fff;
-    border-bottom: 1px solid #e5e7eb;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .follow-modal-header h2 {
     margin: 0;
-}
-
-.close-button {
-    border: none;
-    background: none;
-    font-size: 28px;
-    cursor: pointer;
 }
 
 .follow-user {
@@ -899,7 +962,7 @@ profile-header h1 {
 }
 
 .follow-user:hover {
-    background: #f3f4f6;
+    background: var(--border-color);
 }
 
 .follow-user-icon {
@@ -907,7 +970,7 @@ profile-header h1 {
     height: 50px;
 
     border-radius: 50%;
-    background: #ddd;
+    background: var(--bg-color);
 
     display: flex;
     align-items: center;
@@ -923,12 +986,12 @@ profile-header h1 {
 }
 
 .follow-user-info span {
-    color: #777;
+    color: var(--muted-text-color);
 }
 
 .empty-follow {
     text-align: center;
-    color: #777;
+    color: var(--muted-text-color);
     padding: 40px 20px;
 }
 </style>

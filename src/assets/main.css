@@ -1,23 +1,73 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&display=swap');
+
+/* =========================
+   ① テーマカラー
+========================= */
+
+:root {
+  color-scheme: dark;
+
+  --bg-color: #02080d;
+  --text-color: #ffffff;
+  --accent-color: #00b4ff;
+
+  --panel-bg: rgba(255, 255, 255, 0.08);
+  --border-color: rgba(255, 255, 255, 0.15);
+
+  --muted-text-color: #aab7c4;
+}
+
+
+/* ライトモード */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-color: #f5f8fc;
+  --text-color: #17212b;
+  --accent-color: #0077cc;
+
+  --panel-bg: rgba(255, 255, 255, 0.85);
+  --border-color: rgba(0, 0, 0, 0.12);
+
+  --muted-text-color: #64748b;
+}
+
+
+/* =========================
+   ② ページ全体
+========================= */
+
+html {
+  min-height: 100%;
+  background-color: var(--bg-color);
+}
+
 body {
   margin: 0;
   min-height: 100vh;
 
-  font-family: Arial, sans-serif;
+  font-family: 'Roboto Condensed', Arial, sans-serif;
 
-  background:
-    radial-gradient(
-      circle at 50% 50%,
-      #071a24 0%,
-      #02080d 45%,
-      #000000 100%
-    );
-
-  color: white;
+  background-color: var(--bg-color);
+  color: var(--text-color);
 
   overflow-x: hidden;
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
+#app {
+  min-height: 100vh;
+  color: var(--text-color);
+}
+
+
+/* =========================
+   ③ ネオン背景
+========================= */
 
 body::before {
   content: "";
@@ -33,19 +83,16 @@ body::before {
       rgba(0, 140, 255, 0.35),
       transparent 30%
     ),
-
     radial-gradient(
       circle at 85% 15%,
       rgba(0, 255, 255, 0.25),
       transparent 30%
     ),
-
     radial-gradient(
       circle at 70% 80%,
       rgba(0, 110, 255, 0.3),
       transparent 35%
     ),
-
     radial-gradient(
       circle at 25% 85%,
       rgba(0, 255, 220, 0.18),
@@ -55,7 +102,19 @@ body::before {
   filter: blur(60px);
 
   animation: futuristicGlow 20s ease-in-out infinite alternate;
+
+  opacity: 1;
 }
+
+/* ライトモード */
+html[data-theme="light"] body::before {
+  opacity: 0.25;
+}
+
+
+/* =========================
+   ④ 背景グリッド
+========================= */
 
 body::after {
   content: "";
@@ -89,40 +148,62 @@ body::after {
   pointer-events: none;
 }
 
+/* ライトモード */
+html[data-theme="light"] body::after {
+  background-image:
+    linear-gradient(
+      rgba(0, 100, 180, 0.045) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(0, 100, 180, 0.045) 1px,
+      transparent 1px
+    );
+}
+
 
 /* =========================
-   光のアニメーション
+   ⑤ 共通パーツ
+========================= */
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+
+/* =========================
+   ⑥ アニメーション
 ========================= */
 
 @keyframes futuristicGlow {
-
   0% {
-    transform:
-      translate(-3%, -2%)
-      scale(1);
+    transform: translate(-3%, -2%) scale(1);
   }
 
   25% {
-    transform:
-      translate(4%, -5%)
-      scale(1.08);
+    transform: translate(4%, -5%) scale(1.08);
   }
 
   50% {
-    transform:
-      translate(2%, 5%)
-      scale(1.15);
+    transform: translate(2%, 5%) scale(1.15);
   }
 
   75% {
-    transform:
-      translate(-5%, 3%)
-      scale(1.08);
+    transform: translate(-5%, 3%) scale(1.08);
   }
 
   100% {
-    transform:
-      translate(3%, -2%)
-      scale(1);
+    transform: translate(3%, -2%) scale(1);
   }
 }
