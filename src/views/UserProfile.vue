@@ -24,13 +24,32 @@
       </header>
 
       <!-- カバー画像 -->
-      <div class="cover"></div>
+      <div
+        class="cover"
+        @click="openImagePreview(user.header_image_url, 'header')"
+      >
+        <img
+          v-if="user.header_image_url"
+          :src="user.header_image_url"
+          alt="ヘッダー画像"
+          class="cover-image"
+        />
+      </div>
 
       <!-- プロフィール情報 -->
       <section class="profile-info">
 
-        <div class="profile-icon">
-          👤
+        <div
+          class="profile-icon"
+          @click="openImagePreview(user.icon_image_url, 'icon')"
+        >
+          <img
+            v-if="user.icon_image_url"
+            :src="user.icon_image_url"
+            alt="プロフィール画像"
+          />
+
+          <span v-else>👤</span>
         </div>
 
         <!-- フォローボタン -->
@@ -216,6 +235,37 @@
 
     </div>
   </div>
+
+  <!-- 画像プレビュー -->
+  <div
+    v-if="showImagePreview"
+    class="image-preview-overlay"
+    @click.self="closeImagePreview"
+  >
+    <div class="image-preview-modal">
+
+      <button
+        class="image-preview-close"
+        @click="closeImagePreview"
+      >
+        ×
+      </button>
+
+      <img
+        :src="previewImageUrl"
+        :alt="
+          previewImageType === 'icon'
+            ? 'プロフィール画像'
+            : 'ヘッダー画像'
+        "
+        :class="{
+          'preview-icon': previewImageType === 'icon'
+        }"
+      />
+
+    </div>
+  </div>
+
 </template>
 
 <script setup>
@@ -237,7 +287,9 @@ const user = ref({
   profile: "",
   private_account: false,
   followers_count: 0,
-  following_count: 0
+  following_count: 0,
+  icon_image_url: null,
+  header_image_url: null
 })
 
 // 投稿・いいね
@@ -262,6 +314,27 @@ const currentUserId = ref(null)
 const showFollowModal = ref(false)
 const followModalType = ref("")
 const followUsers = ref([])
+
+// 画像プレビュー
+const showImagePreview = ref(false)
+const previewImageUrl = ref("")
+const previewImageType = ref("")
+
+// 画像プレビューを開く
+const openImagePreview = (imageUrl, type) => {
+  if (!imageUrl) return
+
+  previewImageUrl.value = imageUrl
+  previewImageType.value = type
+  showImagePreview.value = true
+}
+
+// 画像プレビューを閉じる
+const closeImagePreview = () => {
+  showImagePreview.value = false
+  previewImageUrl.value = ""
+  previewImageType.value = ""
+}
 
 // タイムラインへ戻る
 const goTimeline = () => {
@@ -409,7 +482,7 @@ const toggleFollow = async () => {
   }
 }
 
-
+// フォロー中一覧
 const openFollowing = async () => {
   try {
     const res = await api.get(
@@ -430,8 +503,7 @@ const openFollowing = async () => {
   }
 }
 
-
-
+// フォロワー一覧
 const openFollowers = async () => {
   try {
     const res = await api.get(
@@ -452,8 +524,7 @@ const openFollowers = async () => {
   }
 }
 
-
-// モーダルを閉じる
+// フォロー一覧モーダルを閉じる
 const closeFollowModal = () => {
   showFollowModal.value = false
 }
@@ -543,13 +614,25 @@ onMounted(async () => {
 ========================= */
 
 .cover {
+    position: relative;
     height: 220px;
+
     background: linear-gradient(
         135deg,
         #60a5fa,
         #a78bfa,
         #34d399
     );
+
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.cover-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 /* =========================
@@ -591,6 +674,16 @@ onMounted(async () => {
         0 5px 15px rgba(0, 0, 0, 0.3);
 
     box-sizing: border-box;
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.profile-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
 }
 
 /* ユーザー情報 */
@@ -640,10 +733,6 @@ onMounted(async () => {
 .follow-info span:hover {
     text-decoration: underline;
 }
-
-/* 閲覧できない場合 */
-
-
 
 /* =========================
    フォローボタン
@@ -885,5 +974,80 @@ onMounted(async () => {
     font-size: 14px;
     line-height: 1.8;
     color: var(--muted-text-color);
+}
+
+/* =========================
+   画像プレビュー
+========================= */
+
+.image-preview-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 2000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 30px;
+
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.image-preview-modal {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    max-width: 90vw;
+    max-height: 85vh;
+}
+
+.image-preview-modal img {
+    display: block;
+
+    max-width: 90vw;
+    max-height: 85vh;
+
+    object-fit: contain;
+
+    border-radius: 12px;
+}
+
+.image-preview-modal img.preview-icon {
+    width: min(500px, 80vw);
+    height: min(500px, 80vw);
+
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.image-preview-close {
+    position: absolute;
+    top: -45px;
+    right: -5px;
+
+    width: 40px;
+    height: 40px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+
+    font-size: 30px;
+    cursor: pointer;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.image-preview-close:hover {
+    background: rgba(255, 255, 255, 0.3);
 }
 </style>

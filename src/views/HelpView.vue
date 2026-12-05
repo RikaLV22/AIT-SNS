@@ -7,10 +7,22 @@
 
       <!-- ヘッダー -->
       <header class="help-header">
-        <h1>ヘルプ</h1>
-        <p>
-          AIT COMMUNITYの使い方や、よくある質問を確認できます。
-        </p>
+
+        <button
+          class="back-button"
+          type="button"
+          @click="goTimeline"
+        >
+          ←
+        </button>
+
+        <div class="header-text">
+          <h1>ヘルプ</h1>
+          <p>
+            AIT COMMUNITYの使い方や、よくある質問を確認できます。
+          </p>
+        </div>
+
       </header>
 
       <!-- 利用ガイド -->
@@ -203,8 +215,16 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import SidePanel from '@/components/SidePanel.vue'
 import api from '@/api/axios'
+
+const router = useRouter()
+
+// タイムラインへ戻る
+const goTimeline = () => {
+  router.push('/timeline')
+}
 
 // FAQの開閉状態
 const openFaq = ref(null)
@@ -362,26 +382,61 @@ const submitInquiry = async () => {
 /* メインコンテンツ */
 .help-content {
   margin-left: 300px;
-  padding: 40px;
+  padding: 0 40px 40px;
   max-width: 1100px;
+  box-sizing: border-box;
+  border-left: 1px solid var(--border-color);
 }
 
 /* ヘッダー */
 .help-header {
-  margin-bottom: 45px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  margin: 0 -40px 45px;
+  padding: 0 20px;
+
+  background: var(--bg-color);
+  border-bottom: 1px solid var(--border-color);
 }
 
-.help-header h1 {
-  margin: 0 0 12px;
-  font-size: 32px;
+.header-text h1 {
+  margin: 0 0 5px;
+  font-size: 20px;
+  font-weight: 800;
 }
 
-.help-header p,
-.section-description {
+.header-text p {
   margin: 0;
   color: var(--muted-text-color);
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 戻るボタン */
+.back-button {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: transparent;
+  color: var(--text-color);
+
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background: var(--border-color);
 }
 
 /* セクション */
@@ -395,7 +450,10 @@ const submitInquiry = async () => {
 }
 
 .section-description {
-  margin-bottom: 20px;
+  margin: 0 0 20px;
+  color: var(--muted-text-color);
+  font-size: 15px;
+  line-height: 1.7;
 }
 
 /* 利用ガイド */
@@ -512,6 +570,7 @@ const submitInquiry = async () => {
 .form-group textarea {
   width: 100%;
   padding: 13px 14px;
+  box-sizing: border-box;
   border: 1px solid var(--border-color);
   border-radius: 8px;
   background: var(--bg-color);
@@ -582,7 +641,12 @@ const submitInquiry = async () => {
 /* 画面幅への対応 */
 @media (max-width: 900px) {
   .help-content {
-    padding: 25px;
+    padding: 0 25px 25px;
+  }
+
+  .help-header {
+    margin-left: -25px;
+    margin-right: -25px;
   }
 
   .help-grid {
@@ -593,11 +657,21 @@ const submitInquiry = async () => {
 @media (max-width: 600px) {
   .help-content {
     margin-left: 0;
-    padding: 24px 18px;
+    padding: 0 18px 24px;
   }
 
-  .help-header h1 {
-    font-size: 26px;
+  .help-header {
+    margin-left: -18px;
+    margin-right: -18px;
+    gap: 10px;
+  }
+
+  .header-text h1 {
+    font-size: 20px;
+  }
+
+  .header-text p {
+    font-size: 11px;
   }
 
   .help-section h2 {

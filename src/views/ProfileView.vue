@@ -1,3 +1,4 @@
+
 <template>
     <div class="profile-page">
 
@@ -5,25 +6,293 @@
 
         <main class="profile-content">
             <header class="profile-header">
-                <button class="back-button" @click="goTimeline">  
+                <button class="back-button" @click="goTimeline">
                     ←
-                </button> 
-                    <div>
-                        <h1>プロフィール</h1>
-                        <span class="post-count">{{ tweets.length }}</span>
-                    </div>
-            </header>
-                <div class="cover">
-                </div>
-                    <section class="profile-info">
+                </button>
 
-                <div class="profile-icon" @click="selectIconImage">
+                <div>
+                    <h1>プロフィール</h1>
+                    <span class="post-count">{{ tweets.length }}</span>
+                </div>
+            </header>
+
+            <!-- ヘッダー画像：クリックでプレビュー -->
+            <div
+                class="cover"
+                @click="openImagePreview(user.header_image_url, 'header')"
+            >
+                <img
+                    v-if="user.header_image_url"
+                    :src="user.header_image_url"
+                    alt="ヘッダー画像"
+                    class="cover-image"
+                />
+            </div>
+
+            <section class="profile-info">
+
+                <!-- プロフィールアイコン：クリックでプレビュー -->
+                <div
+                    class="profile-icon"
+                    @click="openImagePreview(user.icon_image_url, 'icon')"
+                >
                     <img
-                        v-if="iconPreview || user.icon_image_url"
-                        :src="iconPreview || user.icon_image_url"
+                        v-if="user.icon_image_url"
+                        :src="user.icon_image_url"
                         alt="プロフィール画像"
                     />
                     <span v-else>👤</span>
+                </div>
+
+                <button
+                    class="profile-edit"
+                    @click="showEditModal = true"
+                >
+                    プロフィールを編集
+                </button>
+
+                <button
+                    v-if="user.id !== currentUserId"
+                    class="follow-button"
+                    @click="toggleFollow"
+                >
+                    {{ isFollowing ? "フォロー解除" : "フォロー" }}
+                </button>
+
+                <div class="user-info">
+                    <h2>{{ user.name }}</h2>
+
+                    <p class="username">
+                        @{{ user.username }}
+                    </p>
+
+                    <p class="bio">
+                        {{ user.profile }}
+                    </p>
+
+                    <div class="user-detail">
+                        <span>愛知県</span>
+                        <span>2026年8月から参加</span>
+                    </div>
+
+                    <div class="follow-info">
+                        <span @click="openFollowing">
+                            <strong>{{ user.following_count || 0 }}</strong>
+                            フォロー中
+                        </span>
+
+                        <span @click="openFollowers">
+                            <strong>{{ user.followers_count || 0 }}</strong>
+                            フォロワー
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- プロフィールタブ -->
+            <nav class="profile-tabs">
+                <button
+                    class="tab"
+                    :class="{ active: activeTab === 'posts' }"
+                    @click="activeTab = 'posts'"
+                >
+                    ポスト
+                </button>
+
+                <button
+                    class="tab"
+                    :class="{ active: activeTab === 'replies' }"
+                    @click="activeTab = 'replies'"
+                >
+                    返信
+                </button>
+
+                <button
+                    class="tab"
+                    :class="{ active: activeTab === 'retweets' }"
+                    @click="activeTab = 'retweets'"
+                >
+                    リポスト
+                </button>
+
+                <button
+                    class="tab"
+                    :class="{ active: activeTab === 'likes' }"
+                    @click="activeTab = 'likes'"
+                >
+                    いいね
+                </button>
+            </nav>
+
+            <!-- 投稿一覧 -->
+            <section class="posts">
+
+                <div v-if="activeTab === 'posts'">
+                    <TweetCard
+                        v-for="tweet in tweets"
+                        :key="tweet.id"
+                        :tweet="tweet"
+                        @open="openTweet"
+                        @update="updateTweet"
+                        @delete="deleteTweet"
+                        @reply="openReply"
+                        @retweet="handleRetweet"
+                    />
+
+                    <div
+                        v-if="tweets.length === 0"
+                        class="empty-post"
+                    >
+                        <h2>まだポストがありません</h2>
+                        <p>ポストをするとここに表示されます</p>
+                    </div>
+                </div>
+
+                <!-- いいね一覧 -->
+                <div v-if="activeTab === 'likes'">
+                    <TweetCard
+                        v-for="tweet in likedTweets"
+                        :key="tweet.id"
+                        :tweet="tweet"
+                        @open="openTweet"
+                        @update="updateTweet"
+                        @reply="openReply"
+                        @retweet="handleRetweet"
+                    />
+
+                    <div
+                        v-if="likedTweets.length === 0"
+                        class="empty-post"
+                    >
+                        <h2>まだいいねした投稿がありません</h2>
+                        <p>いいねした投稿がここに表示されます</p>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- フォロー・フォロワー一覧モーダル -->
+        <div
+            v-if="showFollowModal"
+            class="modal-overlay"
+            @click.self="closeFollowModal"
+        >
+            <div class="follow-modal">
+
+                <div class="follow-modal-header">
+                    <h2>
+                        {{ followModalType === "following"
+                            ? "フォロー中"
+                            : "フォロワー"
+                        }}
+                    </h2>
+
+                    <button
+                        class="close-button"
+                        @click="closeFollowModal"
+                    >
+                        ×
+                    </button>
+                </div>
+
+                <div
+                    v-for="followUser in followUsers"
+                    :key="followUser.id"
+                    class="follow-user"
+                    @click="router.push(`/users/${followUser.id}`)"
+                >
+                    <div class="follow-user-icon">
+                        👤
+                    </div>
+
+                    <div class="follow-user-info">
+                        <strong>{{ followUser.name }}</strong>
+                        <span>@{{ followUser.username }}</span>
+                    </div>
+                </div>
+
+                <p
+                    v-if="followUsers.length === 0"
+                    class="empty-follow"
+                >
+                    {{ followModalType === "following"
+                        ? "まだフォローしていません"
+                        : "まだフォロワーがいません"
+                    }}
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- プロフィール編集モーダル -->
+    <div
+        v-if="showEditModal"
+        class="modal-overlay"
+        @click.self="showEditModal = false"
+    >
+        <div class="edit-modal">
+
+            <div class="modal-header">
+                <h2>プロフィールを編集</h2>
+
+                <button
+                    class="close-button"
+                    @click="showEditModal = false"
+                >
+                    ×
+                </button>
+            </div>
+
+            <div class="edit-form">
+
+                <label>
+                    名前
+                    <input
+                        v-model="editUser.name"
+                        type="text"
+                        placeholder="名前"
+                    />
+                </label>
+
+                <label>
+                    ユーザー名
+                    <input
+                        v-model="editUser.username"
+                        type="text"
+                        placeholder="/username"
+                    />
+                </label>
+
+                <label>
+                    プロフィール
+                    <textarea
+                        v-model="editUser.profile"
+                        placeholder="プロフィールを入力"
+                        rows="4"
+                    ></textarea>
+                </label>
+
+                <!-- アイコン画像編集 -->
+                <div class="edit-image-section">
+                    <p>アイコン画像</p>
+
+                    <img
+                        v-if="iconPreview || user.icon_image_url"
+                        :src="iconPreview || user.icon_image_url"
+                        alt="アイコンプレビュー"
+                        class="edit-icon-preview"
+                    />
+
+                    <button
+                        type="button"
+                        class="image-select-button"
+                        @click="selectIconImage"
+                    >
+                        アイコン画像を選択
+                    </button>
 
                     <input
                         ref="iconInput"
@@ -34,262 +303,176 @@
                     />
                 </div>
 
-                        <button class="profile-edit"
-                                @click="showEditModal = true">
-                            プロフィールを編集
-                        </button>
-                        <button
-                        v-if="user.id!== currentUserId"
-                        class="follow-button"
-                        @click="toggleFollow"
-                        >
-                            {{  isFollowing ? "フォロー解除" : "フォロー" }}
-                        </button>
-                            <div class="user-info">
-                                <h2>{{ user.name }}</h2>
-                                <p class="username">
-                                @{{ user.username }}
-                                </p>
-                                <p class="bio">
-                                {{ user.profile }}
-                                </p>
-                                <div class="user-detail">
-                                    <span> 愛知県 </span>  
-                                    <span> 2026年8月から参加 </span> 
-                                </div>
-                                <div class="follow-info">
-                                    <span @click="openFollowing">
-                                        <strong>{{ user.following_count || 0 }}</strong>
-                                        フォロー中
-                                    </span>
+                <!-- ヘッダー画像編集 -->
+                <div class="edit-image-section">
+                    <p>ヘッダー画像</p>
 
-                                    <span @click="openFollowers">
-                                        <strong>{{ user.followers_count || 0 }}</strong>
-                                        フォロワー
-                                    </span>
-                                </div>
-                            </div>
-                    </section>
+                    <img
+                        v-if="headerPreview || user.header_image_url"
+                        :src="headerPreview || user.header_image_url"
+                        alt="ヘッダープレビュー"
+                        class="edit-header-preview"
+                    />
 
-                    <nav class="profile-tabs">
-                        <button
-                            class="tab"
-                            :class="{ active: activeTab === 'posts' }"
-                            @click="activeTab = 'posts'"
-                        >
-                            ポスト
-                        </button>
+                    <button
+                        type="button"
+                        class="image-select-button"
+                        @click="selectHeaderImage"
+                    >
+                        ヘッダー画像を選択
+                    </button>
 
-                        <button
-                            class="tab"
-                            :class="{ active: activeTab === 'replies' }"
-                            @click="activeTab = 'replies'"
-                        >
-                            返信
-                        </button>
+                    <input
+                        ref="headerInput"
+                        type="file"
+                        accept="image/*"
+                        @change="handleHeaderChange"
+                        hidden
+                    />
+                </div>
 
-                        <button
-                            class="tab"
-                            :class="{ active: activeTab === 'retweets' }"
-                            @click="activeTab = 'retweets'"
-                        >
-                            リポスト
-                        </button>
-
-                        <button
-                            class="tab"
-                            :class="{ active: activeTab === 'likes' }"
-                            @click="activeTab = 'likes'"
-                        >
-                            いいね
-                        </button>
-
-                    </nav>
-                    <section class="posts">
-                        <div 
-                            v-if="activeTab === 'posts'">
-                            <TweetCard
-                                v-for="tweet in tweets"
-                                :key="tweet.id"
-                                :tweet="tweet"
-                                @open="openTweet"
-                                @update="updateTweet"
-                                @delete="deleteTweet"
-                                @reply="openReply"
-                                @retweet="handleRetweet"/>
-                            <div
-                                v-if="tweets.length === 0"
-                                class="empty-post">
-
-                                <h2>まだポストがありません</h2>
-                                <p>ポストをするとここに表示されます</p>
-                            </div>
-                        </div>
-                    <div
-                    v-if="activeTab === 'likes'">
-                        <TweetCard
-                        v-for="tweet in likedTweets"
-                        :key="tweet.id"
-                        :tweet="tweet"
-                        @open="openTweet"
-                        @update="updateTweet"
-                        @reply="openReply"
-                        @retweet="handleRetweet"
-                        />
-
-                        <div
-                        v-if="likedTweets.length === 0"
-                        class="empty-post">
-                        <h2>まだいいねした投稿がありません</h2>
-                        <p>いいねした投稿がここに表示されます</p>
-                        </div>
-                    </div>
-                    </section>
-        </main>
-
-        <div
-    v-if="showFollowModal"
-    class="modal-overlay"
-    @click.self="closeFollowModal"
->
-    <div class="follow-modal">
-
-        <div class="follow-modal-header">
-            <h2>
-                {{ followModalType === "following"
-                    ? "フォロー中"
-                    : "フォロワー"
-                }}
-            </h2>
+            </div>
 
             <button
-                class="close-button"
-                @click="closeFollowModal"
+                class="save-profile"
+                @click="updateProfile"
+            >
+                保存
+            </button>
+
+        </div>
+    </div>
+
+    <!-- 画像プレビューモーダル -->
+    <div
+        v-if="showImagePreview"
+        class="image-preview-overlay"
+        @click.self="closeImagePreview"
+    >
+        <div class="image-preview-modal">
+
+            <button
+                class="image-preview-close"
+                @click="closeImagePreview"
             >
                 ×
             </button>
-        </div>
 
-        <div
-            v-for="followUser in followUsers"
-            :key="followUser.id"
-            class="follow-user"
-            @click="router.push(`/users/${followUser.id}`)"
-        >
-            <div class="follow-user-icon">
-                👤
-            </div>
+            <img
+                :src="previewImageUrl"
+                :alt="previewImageType === 'icon'
+                    ? 'プロフィール画像'
+                    : 'ヘッダー画像'"
+                :class="{
+                    'preview-icon': previewImageType === 'icon'
+                }"
+            />
 
-            <div class="follow-user-info">
-                <strong>{{ followUser.name }}</strong>
-                <span>@{{ followUser.username }}</span>
-            </div>
-        </div>
-
-        <p
-            v-if="followUsers.length === 0"
-            class="empty-follow"
-        >
-            {{ followModalType === "following"
-                ? "まだフォローしていません"
-                : "まだフォロワーがいません"
-            }}
-        </p>
-
-    </div>
-</div>
-
-    </div>
-     
-    <div v-if="showEditModal" class="modal-overlay" @click.self="showEditModal = false">
-        <div class="edit-modal">
-            <div class="modal-header">
-                <h2>プロフィールを編集</h2>
-                <button
-                class="close-button"
-                @click="showEditModal = false">
-                ×
-                </button>
-            </div>
-            <div class="edit-form">
-                <label>
-                    名前
-                    <input
-                    v-model="editUser.name"
-                    type="text"
-                    placeholder="名前"
-                    />
-                </label>
-
-                <label>
-                    ユーザー名
-                    <input
-                    v-model="editUser.username"
-                    type="text"
-                    placeholder="/username"
-                    />
-                </label>
-
-                <label>
-                    プロフィール
-                    <textarea
-                        v-model="editUser.profile"
-                        placeholder="プロフィールを入力"
-                        rows="4"
-                        ></textarea>
-                </label>
-            </div>
-
-            <button
-            class="save-profile"
-            @click="updateProfile">
-            保存
-            </button>
         </div>
     </div>
-    
+
 </template>
+
 <script setup>
-import { ref,onMounted } from "vue"
+import { ref, onMounted } from "vue"
 import { useRouter } from "vue-router"
 import SidePanel from "@/components/SidePanel.vue"
 import TweetCard from "@/components/TweetCard.vue"
 import api from "@/api/axios"
+
 const router = useRouter()
+
 const goTimeline = () => {
     router.push("/timeline")
-}  
+}
+
 const tweets = ref([])
 const likedTweets = ref([])
+
 const activeTab = ref("posts")
 const showEditModal = ref(false)
+
 const currentUserId = ref(null)
 const isFollowing = ref(false)
+
 const showFollowModal = ref(false)
 const followModalType = ref("")
 const followUsers = ref([])
+
+// アイコン画像
 const iconInput = ref(null)
 const iconPreview = ref("")
 
+// ヘッダー画像
+const headerInput = ref(null)
+const headerPreview = ref("")
+
+// 画像プレビュー
+const showImagePreview = ref(false)
+const previewImageUrl = ref("")
+const previewImageType = ref("")
+
+// 画像プレビューを開く
+const openImagePreview = (imageUrl, type) => {
+    if (!imageUrl) return
+
+    previewImageUrl.value = imageUrl
+    previewImageType.value = type
+    showImagePreview.value = true
+}
+
+// 画像プレビューを閉じる
+const closeImagePreview = () => {
+    showImagePreview.value = false
+    previewImageUrl.value = ""
+    previewImageType.value = ""
+}
+
+// アイコン画像を選択（編集モーダル専用）
 const selectIconImage = () => {
     iconInput.value?.click()
 }
 
+// ヘッダー画像を選択（編集モーダル専用）
+const selectHeaderImage = () => {
+    headerInput.value?.click()
+}
+
+// アイコン画像のプレビュー
 const handleIconChange = (event) => {
-    const file = event.target.files[0]
+    const file = event.target.files?.[0]
 
     if (!file) return
+
+    if (iconPreview.value) {
+        URL.revokeObjectURL(iconPreview.value)
+    }
 
     iconPreview.value = URL.createObjectURL(file)
 }
 
+// ヘッダー画像のプレビュー
+const handleHeaderChange = (event) => {
+    const file = event.target.files?.[0]
+
+    if (!file) return
+
+    if (headerPreview.value) {
+        URL.revokeObjectURL(headerPreview.value)
+    }
+
+    headerPreview.value = URL.createObjectURL(file)
+}
+
+// 編集用ユーザー情報
 const editUser = ref({
     name: "",
     username: "",
     profile: ""
 })
 
-const user = ref ({
+// ユーザー情報
+const user = ref({
     id: null,
     name: "名前",
     username: "username",
@@ -299,29 +482,30 @@ const user = ref ({
     following_count: 0
 })
 
+// ユーザー情報取得
 const fetchUser = async () => {
     try {
-        const res = 
-        await api.get("/me")
+        const res = await api.get("/me")
+
         currentUserId.value = res.data.id
+
         user.value = {
             ...user.value,
             ...res.data
         }
+
         editUser.value = {
             name: user.value.name || "",
             username: user.value.username || "",
             profile: user.value.profile || ""
         }
-    }
-    catch (error) {
-        console.error(
-            "ユーザー情報取得エラー:",
-            error
-        )
+
+    } catch (error) {
+        console.error("ユーザー情報取得エラー:", error)
     }
 }
 
+// フォロー中一覧
 const openFollowing = async () => {
     try {
         const res = await api.get(
@@ -337,6 +521,7 @@ const openFollowing = async () => {
     }
 }
 
+// フォロワー一覧
 const openFollowers = async () => {
     try {
         const res = await api.get(
@@ -352,14 +537,16 @@ const openFollowers = async () => {
     }
 }
 
+// フォローモーダルを閉じる
 const closeFollowModal = () => {
     showFollowModal.value = false
 }
 
+// 投稿取得
 const fetchTweets = async () => {
     try {
-        const res = 
-        await api.get("/tweets")
+        const res = await api.get("/tweets")
+
         const allTweets = res.data.map(item => {
             return item.tweet || item
         })
@@ -367,134 +554,74 @@ const fetchTweets = async () => {
         tweets.value = allTweets.filter(tweet => {
             return tweet.user?.id === user.value.id
         })
+
     } catch (error) {
         console.error("投稿取得エラー", error)
     }
 }
 
+// いいねした投稿取得
 const fetchLikedTweets = async () => {
-
     try {
+        const res = await api.get("/tweets")
 
-        const res =
-            await api.get("/tweets")
-
-
-        likedTweets.value =
-            res.data
-
-                .map(item => {
-
-                    return item.tweet || item
-
-                })
-
-                .filter(tweet => {
-
-                    return tweet.liked
-
-                })
-
+        likedTweets.value = res.data
+            .map(item => {
+                return item.tweet || item
+            })
+            .filter(tweet => {
+                return tweet.liked
+            })
 
     } catch (error) {
-
-        console.error(
-            "いいね取得エラー:",
-            error
-        )
-
+        console.error("いいね取得エラー:", error)
     }
 }
 
+// 初期読み込み
 onMounted(async () => {
-
-
-    // ユーザー情報
-
     await fetchUser()
-
-
-    // 自分の投稿
-
     await fetchTweets()
-
-
-    // いいねした投稿
-
     await fetchLikedTweets()
-
-
 })
 
+// 投稿を開く
 const openTweet = (tweet) => {
-
-    console.log(
-        "ツイートを開く:",
-        tweet
-    )
-
+    console.log("ツイートを開く:", tweet)
 }
 
-const updateTweet = (
-    updatedTweet
-) => {
-
-
-    tweets.value =
-        tweets.value.map(tweet => {
-
-
-            if (
-                tweet.id ===
-                updatedTweet.id
-            ) {
-
-                return {
-
-                    ...tweet,
-
-                    ...updatedTweet
-
-                }
-
+// 投稿更新
+const updateTweet = (updatedTweet) => {
+    tweets.value = tweets.value.map(tweet => {
+        if (tweet.id === updatedTweet.id) {
+            return {
+                ...tweet,
+                ...updatedTweet
             }
+        }
 
-
-            return tweet
-
-        })
-
+        return tweet
+    })
 }
 
+// 投稿削除
 const deleteTweet = (id) => {
-
-
-    tweets.value =
-        tweets.value.filter(
-            tweet => {
-
-                return tweet.id !== id
-
-            }
-        )
-
+    tweets.value = tweets.value.filter(tweet => {
+        return tweet.id !== id
+    })
 }
+
+// 返信
 const openReply = (tweet) => {
-
-    console.log(
-        "返信:",
-        tweet
-    )
-
+    console.log("返信:", tweet)
 }
+
+// リポスト
 const handleRetweet = (tweet) => {
-
-    console.log(
-        "リポスト:",
-        tweet
-    )
-
+    console.log("リポスト:", tweet)
 }
+
+// プロフィール更新
 const updateProfile = async () => {
     try {
         const formData = new FormData()
@@ -503,10 +630,18 @@ const updateProfile = async () => {
         formData.append("user[username]", editUser.value.username)
         formData.append("user[profile]", editUser.value.profile)
 
-        const file = iconInput.value?.files[0]
+        // アイコン画像
+        const iconFile = iconInput.value?.files?.[0]
 
-        if (file) {
-            formData.append("user[icon_image]", file)
+        if (iconFile) {
+            formData.append("user[icon_image]", iconFile)
+        }
+
+        // ヘッダー画像
+        const headerFile = headerInput.value?.files?.[0]
+
+        if (headerFile) {
+            formData.append("user[header_image]", headerFile)
         }
 
         const res = await api.put(
@@ -514,6 +649,7 @@ const updateProfile = async () => {
             formData
         )
 
+        // 更新されたユーザー情報を反映
         user.value = {
             ...user.value,
             ...res.data.user
@@ -523,6 +659,27 @@ const updateProfile = async () => {
             name: user.value.name || "",
             username: user.value.username || "",
             profile: user.value.profile || ""
+        }
+
+        // プレビューをリセット
+        if (iconPreview.value) {
+            URL.revokeObjectURL(iconPreview.value)
+        }
+
+        if (headerPreview.value) {
+            URL.revokeObjectURL(headerPreview.value)
+        }
+
+        iconPreview.value = ""
+        headerPreview.value = ""
+
+        // ファイル入力をリセット
+        if (iconInput.value) {
+            iconInput.value.value = ""
+        }
+
+        if (headerInput.value) {
+            headerInput.value.value = ""
         }
 
         showEditModal.value = false
@@ -540,13 +697,16 @@ const updateProfile = async () => {
     }
 }
 
+// フォロー処理
 const toggleFollow = async () => {
     try {
         if (isFollowing.value) {
             await api.delete(
                 `/users/${user.value.id}/unfollow/${user.value.id}`
             )
+
             isFollowing.value = false
+
         } else {
             await api.post(
                 `/users/${user.value.id}/follow`,
@@ -554,8 +714,10 @@ const toggleFollow = async () => {
                     followed_id: user.value.id
                 }
             )
+
             isFollowing.value = true
         }
+
     } catch (error) {
         console.error("フォロー処理エラー:", error)
         alert("フォロー処理に失敗しました")
@@ -563,9 +725,11 @@ const toggleFollow = async () => {
 }
 
 </script>
-    
 
 <style scoped>
+/* =========================
+   プロフィール全体
+========================= */
 .profile-page {
     min-height: 100vh;
     background: var(--bg-color);
@@ -579,6 +743,9 @@ const toggleFollow = async () => {
     border-left: 1px solid var(--border-color);
 }
 
+/* =========================
+   プロフィールヘッダー
+========================= */
 .profile-header {
     position: sticky;
     top: 0;
@@ -590,13 +757,7 @@ const toggleFollow = async () => {
     gap: 15px;
     padding: 0 20px;
 
-    /* 背景を完全に不透明にする */
     background: var(--bg-color);
-
-    /* 透過・ぼかしを無効にする */
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-
     border-bottom: 1px solid var(--border-color);
 }
 
@@ -626,7 +787,11 @@ const toggleFollow = async () => {
     background: var(--border-color);
 }
 
+/* =========================
+   ヘッダー画像
+========================= */
 .cover {
+    position: relative;
     height: 220px;
     background: linear-gradient(
         135deg,
@@ -634,17 +799,31 @@ const toggleFollow = async () => {
         #a78bfa,
         #34d399
     );
+    overflow: hidden;
+    cursor: zoom-in;
 }
 
+.cover-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* =========================
+   プロフィール情報
+========================= */
 .profile-info {
     position: relative;
     padding: 20px 30px 25px;
 }
 
+/* プロフィールアイコン */
 .profile-icon {
     position: absolute;
     top: -75px;
     left: 30px;
+
     width: 150px;
     height: 150px;
 
@@ -654,18 +833,14 @@ const toggleFollow = async () => {
 
     z-index: 2;
 
-    background-color: var(--bg-color);
-    opacity: 1;
-
-    /* 白い線をなくす */
+    background: var(--bg-color);
     border: none;
     border-radius: 50%;
 
     color: var(--text-color);
     font-size: 80px;
-    cursor: pointer;
+    cursor: zoom-in;
 
-    /* 柔らかい白い光 */
     box-shadow:
         0 0 12px rgba(255, 255, 255, 0.18),
         0 0 28px rgba(255, 255, 255, 0.14),
@@ -683,13 +858,17 @@ const toggleFollow = async () => {
     display: block;
 }
 
+/* プロフィール編集ボタン */
 .profile-edit {
     float: right;
     padding: 10px 20px;
+
     border: 1px solid var(--border-color);
     border-radius: 999px;
+
     background: var(--panel-bg);
     color: var(--text-color);
+
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
@@ -699,6 +878,7 @@ const toggleFollow = async () => {
     background: var(--border-color);
 }
 
+/* ユーザー情報 */
 .user-info {
     margin-top: 65px;
 }
@@ -727,6 +907,9 @@ const toggleFollow = async () => {
     margin-bottom: 18px;
 }
 
+/* =========================
+   フォロー情報
+========================= */
 .follow-info {
     display: flex;
     gap: 20px;
@@ -738,6 +921,17 @@ const toggleFollow = async () => {
     color: var(--text-color);
 }
 
+.follow-info span {
+    cursor: pointer;
+}
+
+.follow-info span:hover {
+    text-decoration: underline;
+}
+
+/* =========================
+   プロフィールタブ
+========================= */
 .profile-tabs {
     display: flex;
     height: 60px;
@@ -774,8 +968,15 @@ const toggleFollow = async () => {
     background: var(--accent-color);
 }
 
+/* =========================
+   投稿一覧
+========================= */
 .posts {
     min-height: 300px;
+}
+
+.posts :deep(.tweet-card) {
+    border-bottom: 1px solid var(--border-color);
 }
 
 .empty-post {
@@ -792,41 +993,70 @@ const toggleFollow = async () => {
     color: var(--muted-text-color);
 }
 
-@media (max-width: 900px) {
-    .profile-content {
-        margin-left: 300px;
-        width: calc(100% - 300px);
-    }
-}
-
-.posts :deep(.tweet-card) {
-    border-bottom: 1px solid var(--border-color);
-}
-
-/* モーダル共通 */
+/* =========================
+   モーダル共通
+========================= */
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
 
     display: flex;
     justify-content: center;
     align-items: center;
 
+    background: rgba(0, 0, 0, 0.55);
+
     z-index: 1000;
 }
 
-/* プロフィール編集モーダル */
+/* =========================
+   プロフィール編集モーダル
+========================= */
 .edit-modal {
+    position: relative;
+    isolation: isolate;
+
     width: 500px;
     max-width: 90%;
+    max-height: 85vh;
+
+    overflow-y: auto;
+
     background: var(--panel-bg);
     color: var(--text-color);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
+    opacity: 1;
+
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 20px;
+
     padding: 24px;
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.25),
+        0 2px 8px rgba(255, 255, 255, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    box-sizing: border-box;
 }
 
+.edit-modal::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 1px;
+
+    background: rgba(255, 255, 255, 0.55);
+
+    pointer-events: none;
+}
+
+/* モーダルヘッダー */
 .modal-header {
     display: flex;
     justify-content: space-between;
@@ -851,6 +1081,9 @@ const toggleFollow = async () => {
     opacity: 0.7;
 }
 
+/* =========================
+   編集フォーム
+========================= */
 .edit-form {
     display: flex;
     flex-direction: column;
@@ -866,13 +1099,19 @@ const toggleFollow = async () => {
 
 .edit-form input,
 .edit-form textarea {
+    width: 100%;
     padding: 12px;
+
     border: 1px solid var(--border-color);
     border-radius: 8px;
+
     background: var(--bg-color);
     color: var(--text-color);
+
     font-size: 15px;
     font-family: inherit;
+
+    box-sizing: border-box;
 }
 
 .edit-form input::placeholder,
@@ -890,6 +1129,62 @@ const toggleFollow = async () => {
     resize: vertical;
 }
 
+/* =========================
+   画像編集
+========================= */
+.edit-image-section {
+    margin-top: 5px;
+}
+
+.edit-image-section p {
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.edit-icon-preview {
+    width: 90px;
+    height: 90px;
+
+    border-radius: 50%;
+    object-fit: cover;
+
+    display: block;
+    margin-bottom: 10px;
+}
+
+.edit-header-preview {
+    width: 100%;
+    max-height: 140px;
+
+    aspect-ratio: 3 / 1;
+    object-fit: cover;
+
+    display: block;
+    margin-bottom: 10px;
+
+    border-radius: 8px;
+}
+
+.image-select-button {
+    padding: 9px 16px;
+
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+
+    background: var(--bg-color);
+    color: var(--text-color);
+
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.image-select-button:hover {
+    background: var(--border-color);
+}
+
+/* =========================
+   プロフィール保存ボタン
+========================= */
 .save-profile {
     width: 100%;
     margin-top: 24px;
@@ -911,16 +1206,9 @@ const toggleFollow = async () => {
     opacity: 0.8;
 }
 
-/* フォロー情報 */
-.follow-info span {
-    cursor: pointer;
-}
-
-.follow-info span:hover {
-    text-decoration: underline;
-}
-
-/* フォロー・フォロワー一覧モーダル */
+/* =========================
+   フォロー一覧モーダル
+========================= */
 .follow-modal {
     width: 500px;
     max-width: 90%;
@@ -928,6 +1216,7 @@ const toggleFollow = async () => {
 
     background: var(--panel-bg);
     color: var(--text-color);
+
     border: 1px solid var(--border-color);
     border-radius: 16px;
 
@@ -946,6 +1235,8 @@ const toggleFollow = async () => {
 
     background: var(--panel-bg);
     border-bottom: 1px solid var(--border-color);
+
+    z-index: 1;
 }
 
 .follow-modal-header h2 {
@@ -993,5 +1284,83 @@ const toggleFollow = async () => {
     text-align: center;
     color: var(--muted-text-color);
     padding: 40px 20px;
+}
+
+/* =========================
+   画像プレビューモーダル
+========================= */
+.image-preview-overlay {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: rgba(0, 0, 0, 0.85);
+
+    z-index: 2000;
+}
+
+.image-preview-modal {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 90%;
+    height: 85%;
+}
+
+.image-preview-modal img {
+    max-width: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+
+    border-radius: 8px;
+
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.image-preview-modal img.preview-icon {
+    width: min(450px, 80vw);
+    height: min(450px, 80vw);
+
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.image-preview-close {
+    position: absolute;
+    top: -35px;
+    right: 0;
+
+    width: 45px;
+    height: 45px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+
+    font-size: 32px;
+    cursor: pointer;
+}
+
+.image-preview-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* =========================
+   画面幅対応
+========================= */
+@media (max-width: 900px) {
+    .profile-content {
+        margin-left: 300px;
+        width: calc(100% - 300px);
+    }
 }
 </style>

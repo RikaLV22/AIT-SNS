@@ -1,36 +1,19 @@
+
 import axios from 'axios'
 
-
 const api = axios.create({
-
-  baseURL: 'http://localhost:3000',
-
-  headers: {
-    'Content-Type': 'application/json'
-  }
-
+    baseURL: 'http://localhost:3000'
 })
-
-
 
 // JWTを毎回付与
 api.interceptors.request.use(config => {
+    const token = localStorage.getItem("token")
 
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+    }
 
-  const token = localStorage.getItem("token")
-
-
-  if(token){
-
-    config.headers.Authorization = `Bearer ${token}`
-
-  }
-
-
-  return config
-
-
+    return config
 })
-
 
 export default api

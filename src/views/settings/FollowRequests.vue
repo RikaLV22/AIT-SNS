@@ -3,6 +3,7 @@
 import { ref, onMounted } from "vue"
 import { useRouter } from "vue-router"
 import api from "@/api/axios"
+import SidePanel from "@/components/SidePanel.vue"
 
 const router = useRouter()
 
@@ -10,6 +11,11 @@ const requests = ref([])
 const isLoading = ref(true)
 const errorMessage = ref("")
 const processingId = ref(null)
+
+// タイムラインへ戻る
+const goTimeline = () => {
+  router.push("/timeline")
+}
 
 // フォロー申請一覧を取得
 const fetchRequests = async () => {
@@ -81,104 +87,200 @@ onMounted(fetchRequests)
 </script>
 
 <template>
-  <div class="follow-requests">
+  <div class="page-layout">
 
-    <!-- ヘッダー -->
-    <header class="page-header">
-      <h2>フォローリクエスト</h2>
-      <p>あなたに届いたフォロー申請を管理できます。</p>
-    </header>
+    <SidePanel />
 
-    <!-- エラー -->
-    <p v-if="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </p>
+    <main class="main-content">
 
-    <!-- 読み込み中 -->
-    <div v-if="isLoading" class="loading">
-      読み込み中...
-    </div>
+      <!-- ページヘッダー -->
+      <header class="page-header">
 
-    <!-- 申請がない場合 -->
-    <div
-      v-else-if="requests.length === 0"
-      class="empty-message"
-    >
-      <p>現在、フォロー申請はありません。</p>
-    </div>
-
-    <!-- 申請一覧 -->
-    <div v-else class="request-list">
-
-      <div
-        v-for="request in requests"
-        :key="request.id"
-        class="request-item"
-      >
-
-        <!-- ユーザー情報 -->
-        <div
-          class="user-info"
-          @click="goUserProfile(request.user.id)"
+        <button
+          class="back-button"
+          @click="goTimeline"
         >
-          <p class="user-name">
-            {{ request.user.name }}
-          </p>
+          ←
+        </button>
 
-          <p class="username">
-            @{{ request.user.username }}
-          </p>
+        <h1>フォローリクエスト</h1>
+
+      </header>
+
+      <div class="follow-requests">
+
+        <p class="description">
+          あなたに届いたフォロー申請を管理できます。
+        </p>
+
+        <!-- エラー -->
+        <p
+          v-if="errorMessage"
+          class="error-message"
+        >
+          {{ errorMessage }}
+        </p>
+
+        <!-- 読み込み中 -->
+        <div
+          v-if="isLoading"
+          class="loading"
+        >
+          読み込み中...
         </div>
 
-        <!-- 承認・拒否 -->
-        <div class="actions">
+        <!-- 申請がない場合 -->
+        <div
+          v-else-if="requests.length === 0"
+          class="empty-message"
+        >
+          <p>現在、フォロー申請はありません。</p>
+        </div>
 
-          <button
-            class="approve-button"
-            :disabled="processingId !== null"
-            @click="approveRequest(request.id)"
-          >
-            {{ processingId === request.id ? "処理中..." : "承認" }}
-          </button>
+        <!-- 申請一覧 -->
+        <div
+          v-else
+          class="request-list"
+        >
 
-          <button
-            class="reject-button"
-            :disabled="processingId !== null"
-            @click="rejectRequest(request.id)"
+          <div
+            v-for="request in requests"
+            :key="request.id"
+            class="request-item"
           >
-            {{ processingId === request.id ? "処理中..." : "拒否" }}
-          </button>
+
+            <!-- ユーザー情報 -->
+            <div
+              class="user-info"
+              @click="goUserProfile(request.user.id)"
+            >
+              <p class="user-name">
+                {{ request.user.name }}
+              </p>
+
+              <p class="username">
+                @{{ request.user.username }}
+              </p>
+            </div>
+
+            <!-- 承認・拒否 -->
+            <div class="actions">
+
+              <button
+                class="approve-button"
+                :disabled="processingId !== null"
+                @click="approveRequest(request.id)"
+              >
+                {{
+                  processingId === request.id
+                    ? "処理中..."
+                    : "承認"
+                }}
+              </button>
+
+              <button
+                class="reject-button"
+                :disabled="processingId !== null"
+                @click="rejectRequest(request.id)"
+              >
+                {{
+                  processingId === request.id
+                    ? "処理中..."
+                    : "拒否"
+                }}
+              </button>
+
+            </div>
+
+          </div>
 
         </div>
 
       </div>
 
-    </div>
+    </main>
 
   </div>
 </template>
 
 <style scoped>
 
-.follow-requests {
-  width: 100%;
+/* 全体レイアウト */
+
+.page-layout {
+  min-height: 100vh;
+  background: var(--bg-color);
   color: var(--text-color);
 }
 
+.main-content {
+  margin-left: 300px;
+  width: calc(100% - 300px);
+  min-height: 100vh;
+  box-sizing: border-box;
+  border-left: 1px solid var(--border-color);
+}
+
+/* ページヘッダー */
+
 .page-header {
-  margin-bottom: 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 20px;
+
+  background: var(--bg-color);
+  border-bottom: 1px solid var(--border-color);
 }
 
-h2 {
-  font-size: 24px;
-  margin: 0 0 8px;
+.page-header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
 }
 
-.page-header p {
+/* 戻るボタン */
+
+.back-button {
+  width: 40px;
+  height: 40px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: transparent;
+  color: var(--text-color);
+
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background: var(--border-color);
+}
+
+/* フォローリクエスト */
+
+.follow-requests {
+  width: 100%;
+  padding: 25px 30px;
+  box-sizing: border-box;
+  color: var(--text-color);
+}
+
+.description {
   color: var(--muted-text-color);
   font-size: 14px;
-  margin: 0;
+  margin: 0 0 20px;
+  line-height: 1.7;
 }
+
+/* 申請一覧 */
 
 .request-list {
   display: flex;
@@ -195,6 +297,8 @@ h2 {
 
   border-bottom: 1px solid var(--border-color);
 }
+
+/* ユーザー情報 */
 
 .user-info {
   min-width: 0;
@@ -217,13 +321,15 @@ h2 {
   margin: 0;
 }
 
+/* 承認・拒否ボタン */
+
 .actions {
   display: flex;
   gap: 8px;
   flex-shrink: 0;
 }
 
-button {
+.actions button {
   padding: 8px 16px;
   border-radius: 8px;
   cursor: pointer;
@@ -232,10 +338,12 @@ button {
   transition: 0.2s;
 }
 
-button:disabled {
+.actions button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* 承認 */
 
 .approve-button {
   background: var(--accent-color);
@@ -246,16 +354,20 @@ button:disabled {
   opacity: 0.85;
 }
 
+/* 拒否 */
+
 .reject-button {
   background: var(--panel-bg);
   color: var(--text-color);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-color) !important;
 }
 
 .reject-button:hover:not(:disabled) {
-  border-color: #e05252;
+  border-color: #e05252 !important;
   color: #e05252;
 }
+
+/* 読み込み・申請なし */
 
 .loading,
 .empty-message {
@@ -267,9 +379,22 @@ button:disabled {
 .error-message {
   color: #e05252;
   margin-bottom: 16px;
+  font-size: 14px;
 }
 
+/* 画面幅対応 */
+
 @media (max-width: 600px) {
+
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .follow-requests {
+    padding: 20px;
+  }
+
   .request-item {
     align-items: flex-start;
     flex-direction: column;
@@ -282,6 +407,7 @@ button:disabled {
   .actions button {
     flex: 1;
   }
+
 }
 
 </style>
