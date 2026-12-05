@@ -16,6 +16,32 @@
                 プロフィール
             </button>
 
+            <!-- 通知 -->
+            <button
+                class="menu-button"
+                @click="goNotifications"
+            >
+                <Bell class="menu-icon" />
+
+                <span>通知</span>
+
+                <span
+                    v-if="unreadCount > 0"
+                    class="unread-badge"
+                >
+                    {{ unreadCount > 99 ? "99+" : unreadCount }}
+                </span>
+            </button>
+
+            <!-- フォローリクエスト -->
+            <button
+                class="menu-button"
+                @click="goFollowRequests"
+            >
+                <UserRoundPlus class="menu-icon" />
+                フォローリクエスト
+            </button>
+
             <button
                 class="menu-button"
                 @click="goHelp"
@@ -45,17 +71,52 @@
 </template>
 
 <script setup>
+import { ref, onMounted, onUnmounted } from "vue"
 import { useRouter } from "vue-router"
+import api from "@/api/axios"
+import createCable from "@/cable"
 
 import {
+    Bell,
     CircleHelp,
-    Settings
+    Settings,
+    UserRoundPlus
 } from "lucide-vue-next"
 
 const router = useRouter()
 
+// 未読通知数
+const unreadCount = ref(0)
+
+// Action Cable
+let cable = null
+let notificationSubscription = null
+
+// 未読通知数を取得
+const fetchUnreadCount = async () => {
+    try {
+        const response = await api.get("/me/notifications")
+
+        unreadCount.value = response.data.filter(
+            notification => !notification.read
+        ).length
+
+    } catch (error) {
+        console.error("未読通知数取得エラー:", error)
+    }
+}
+
+// 通知ページへ移動
+const goNotifications = () => {
+    router.push("/notifications")
+}
+
 const goProfile = () => {
     router.push("/profile")
+}
+
+const goFollowRequests = () => {
+    router.push("/settings/follow-requests")
 }
 
 const goHelp = () => {
@@ -67,9 +128,56 @@ const goSettings = () => {
 }
 
 const logout = () => {
+    notificationSubscription?.unsubscribe()
+    cable?.disconnect()
+
     localStorage.removeItem("token")
     router.push("/login")
 }
+
+// 初期化
+onMounted(() => {
+
+    // 最初に未読件数を取得
+    fetchUnreadCount()
+    window.addEventListener("notifications-updated", fetchUnreadCount)
+
+    // Action Cable接続
+    cable = createCable()
+
+    if (!cable) return
+
+    // 通知チャンネルを購読
+    notificationSubscription = cable.subscriptions.create(
+        {
+            channel: "NotificationChannel"
+        },
+        {
+            connected() {
+                console.log("サイドパネル通知チャンネル接続成功")
+            },
+
+            disconnected() {
+                console.log("サイドパネル通知チャンネル切断")
+            },
+
+            received(data) {
+                console.log("サイドパネル通知受信:", data)
+
+                // 新しい通知が届いたら未読数を再取得
+                fetchUnreadCount()
+            }
+        }
+    )
+})
+
+// 画面を離れるときに切断
+onUnmounted(() => {
+    notificationSubscription?.unsubscribe()
+    cable?.disconnect()
+    window.removeEventListener("notifications-updated", fetchUnreadCount)
+})
+
 </script>
 
 <style scoped>
@@ -153,6 +261,9 @@ const logout = () => {
     padding: 0 20px;
     box-sizing: border-box;
 
+    display: flex;
+    align-items: center;
+
     border: 1px solid var(--border-color);
     border-radius: 12px;
 
@@ -184,6 +295,30 @@ const logout = () => {
 
 .menu-button:active {
     transform: scale(0.98);
+}
+
+/* 未読通知バッジ */
+
+.unread-badge {
+    margin-left: auto;
+
+    min-width: 23px;
+    height: 23px;
+
+    padding: 0 6px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 999px;
+
+    background: #ef4444;
+    color: white;
+
+    font-size: 12px;
+    font-weight: 800;
 }
 
 /* ログアウト */
@@ -228,6 +363,8 @@ const logout = () => {
 .menu-icon {
     width: 20px;
     height: 20px;
+
+    flex-shrink: 0;
 
     vertical-align: middle;
     margin-right: 8px;

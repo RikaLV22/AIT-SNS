@@ -1,4 +1,4 @@
-```vue
+
 <template>
   <div class="profile-page">
     <SidePanel />
@@ -13,7 +13,13 @@
 
         <div>
           <h1>プロフィール</h1>
-          <span class="post-count">{{ tweets.length }}</span>
+
+          <span
+            v-if="canViewPosts"
+            class="post-count"
+          >
+            {{ tweets.length }}
+          </span>
         </div>
       </header>
 
@@ -27,11 +33,22 @@
           👤
         </div>
 
-        <button 
-            v-if="user.id !== currentUserId"
-            class="follow-button"
-            @click="toggleFollow">
-            {{ isFollowing ? "フォロー中" : "フォローする" }}  
+        <!-- フォローボタン -->
+        <button
+          v-if="user.id !== currentUserId"
+          class="follow-button"
+          :disabled="isFollowProcessing"
+          @click="toggleFollow"
+        >
+          {{
+            followStatus === "accepted"
+              ? "フォロー中"
+              : followStatus === "pending"
+                ? "申請中"
+                : user.private_account
+                  ? "フォロー申請"
+                  : "フォローする"
+          }}
         </button>
 
         <div class="user-info">
@@ -46,22 +63,25 @@
           </p>
 
           <div class="follow-info">
-            <span @click="openFollowing()">
-                <strong>{{ user.following_count || 0 }}</strong>
-                フォロー中
+            <span @click="openFollowing">
+              <strong>{{ user.following_count || 0 }}</strong>
+              フォロー中
             </span>
 
-            <span @click="openFollowers()">
-                <strong>{{ user.followers_count || 0 }}</strong>
-                フォロワー
+            <span @click="openFollowers">
+              <strong>{{ user.followers_count || 0 }}</strong>
+              フォロワー
             </span>
           </div>
         </div>
 
       </section>
 
-      <!-- タブ -->
-      <nav class="profile-tabs">
+      <!-- 閲覧できる場合だけタブを表示 -->
+      <nav
+        v-if="canViewPosts"
+        class="profile-tabs"
+      >
         <button
           :class="{ active: activeTab === 'posts' }"
           @click="activeTab = 'posts'"
@@ -79,7 +99,7 @@
 
       <!-- ポスト -->
       <section
-        v-if="activeTab === 'posts'"
+        v-if="canViewPosts && activeTab === 'posts'"
         class="posts"
       >
         <TweetCard
@@ -89,14 +109,17 @@
           @open="openTweet"
         />
 
-        <p v-if="tweets.length === 0" class="empty-message">
+        <p
+          v-if="tweets.length === 0"
+          class="empty-message"
+        >
           まだポストがありません
         </p>
       </section>
 
       <!-- いいね -->
       <section
-        v-if="activeTab === 'likes'"
+        v-if="canViewPosts && activeTab === 'likes'"
         class="posts"
       >
         <TweetCard
@@ -114,68 +137,85 @@
         </p>
       </section>
 
+      <!-- 非公開アカウントの案内 -->
+      <section
+        v-if="userLoaded && !canViewPosts"
+        class="private-message"
+      >
+        <div class="private-icon">🔒</div>
+
+        <h2>このアカウントは非公開です</h2>
+
+        <p>
+          このユーザーのポストを見るには、
+          フォローリクエストを送信して承認される必要があります。
+        </p>
+      </section>
+
     </main>
   </div>
 
   <!-- フォロー・フォロワー一覧モーダル -->
-    <div
+  <div
     v-if="showFollowModal"
     class="modal-overlay"
     @click.self="closeFollowModal"
-    >
+  >
     <div class="follow-modal">
 
-        <div class="follow-modal-header">
+      <div class="follow-modal-header">
         <h2>
-            {{ followModalType === "following"
-            ? "フォロー中"
-            : "フォロワー"
-            }}
+          {{
+            followModalType === "following"
+              ? "フォロー中"
+              : "フォロワー"
+          }}
         </h2>
 
         <button
-            class="close-button"
-            @click="closeFollowModal"
+          class="close-button"
+          @click="closeFollowModal"
         >
-            ×
+          ×
         </button>
-        </div>
+      </div>
 
-        <div
+      <div
         v-for="followUser in followUsers"
         :key="followUser.id"
         class="follow-user"
         @click="router.push(`/users/${followUser.id}`)"
-        >
+      >
 
         <div class="follow-user-icon">
-            👤
+          👤
         </div>
 
         <div class="follow-user-info">
-            <strong>
+          <strong>
             {{ followUser.name }}
-            </strong>
+          </strong>
 
-            <span>
+          <span>
             @{{ followUser.username }}
-            </span>
+          </span>
         </div>
 
-        </div>
+      </div>
 
-        <p
+      <p
         v-if="followUsers.length === 0"
         class="empty-follow"
-        >
-        {{ followModalType === "following"
+      >
+        {{
+          followModalType === "following"
             ? "まだフォローしていません"
             : "まだフォロワーがいません"
         }}
-        </p>
+      </p>
 
     </div>
-    </div>
+  </div>
 </template>
 
 <script setup>
@@ -189,66 +229,97 @@ import api from "@/api/axios"
 const route = useRoute()
 const router = useRouter()
 
+// ユーザー情報
 const user = ref({
   id: null,
   name: "",
   username: "",
   profile: "",
+  private_account: false,
   followers_count: 0,
   following_count: 0
 })
 
+// 投稿・いいね
 const tweets = ref([])
 const likedTweets = ref([])
 const activeTab = ref("posts")
-const isFollowing = ref(false)
+
+// 投稿を閲覧できるか
+const canViewPosts = ref(false)
+
+// ユーザー情報を取得済みか
+const userLoaded = ref(false)
+
+// フォロー状態
+const followStatus = ref(null)
+const isFollowProcessing = ref(false)
+
+// ログインユーザー
 const currentUserId = ref(null)
+
+// フォロー一覧モーダル
 const showFollowModal = ref(false)
 const followModalType = ref("")
 const followUsers = ref([])
 
+// タイムラインへ戻る
 const goTimeline = () => {
   router.push("/timeline")
 }
-const fetchCurrentUser =async () => {
-    try {
-        const res = await api.get("/me")
-        currentUserId.value = res.data.id
-    } catch (error) {
-        console.error("ログインユーザー取得エラー:",error)
-    }
+
+// ログインユーザー取得
+const fetchCurrentUser = async () => {
+  try {
+    const res = await api.get("/me")
+    currentUserId.value = res.data.id
+  } catch (error) {
+    console.error("ログインユーザー取得エラー:", error)
+  }
 }
 
+// ポスト詳細へ移動
 const openTweet = (tweet) => {
   router.push(`/tweets/${tweet.id}`)
 }
 
-
 // ユーザー情報取得
 const fetchUser = async () => {
   try {
-    console.log("route.params.id:", route.params.id)
-
     const res = await api.get(`/users/${route.params.id}`)
-
-    console.log("ユーザー取得結果:", res.data)
 
     user.value = {
       ...user.value,
       ...res.data
     }
 
-    console.log("更新後のuser.value:", user.value)
+    // 投稿を閲覧できるか確認
+    canViewPosts.value = res.data.can_view_posts === true
 
-    isFollowing.value = res.data.is_following
+    // フォロー状態を取得
+    followStatus.value = res.data.follow_status || null
+
+    userLoaded.value = true
+
   } catch (error) {
     console.error("ユーザー情報取得エラー:", error)
+
+    alert(
+      error.response?.data?.error ||
+      "ユーザー情報を取得できませんでした"
+    )
   }
 }
 
-
 // ユーザーのポスト取得
 const fetchTweets = async () => {
+
+  // 閲覧権限がなければ取得しない
+  if (!canViewPosts.value) {
+    tweets.value = []
+    return
+  }
+
   try {
     const res = await api.get("/tweets")
 
@@ -265,59 +336,102 @@ const fetchTweets = async () => {
   }
 }
 
-
 // いいねしたポスト取得
 const fetchLikedTweets = async () => {
-    try {
-        const res = await api.get(
-            `/users/${user.value.id}/liked_tweets`
-        )
 
-        likedTweets.value = res.data
-    } catch (error) {
-        console.error("いいね取得エラー:", error)
-    }
+  // 閲覧権限がなければ取得しない
+  if (!canViewPosts.value) {
+    likedTweets.value = []
+    return
+  }
+
+  try {
+    const res = await api.get(
+      `/users/${user.value.id}/liked_tweets`
+    )
+
+    likedTweets.value = res.data
+
+  } catch (error) {
+    console.error("いいね取得エラー:", error)
+  }
 }
 
+// フォロー・フォロー解除・申請取り消し
 const toggleFollow = async () => {
+  if (isFollowProcessing.value) return
+
+  isFollowProcessing.value = true
+
   try {
-    if (isFollowing.value) {
+    // フォロー中または申請中なら解除
+    if (followStatus.value) {
+      const previousStatus = followStatus.value
+
       await api.delete(
         `/users/${user.value.id}/unfollow/${user.value.id}`
       )
 
-      isFollowing.value = false
+      followStatus.value = null
 
-      user.value.followers_count--
+      // 承認済みの場合のみフォロワー数を減らす
+      if (previousStatus === "accepted") {
+        user.value.followers_count = Math.max(
+          0,
+          user.value.followers_count - 1
+        )
+      }
+
     } else {
-      await api.post(
-        `/users/${user.value.id}/follow`,
-        {
-          followed_id: user.value.id
-        }
+      // フォローまたはフォロー申請
+      const res = await api.post(
+        `/users/${user.value.id}/follow`
       )
 
-      isFollowing.value = true
+      followStatus.value = res.data.status
 
-      user.value.followers_count++
+      // 承認済みの場合のみフォロワー数を増やす
+      if (res.data.status === "accepted") {
+        user.value.followers_count++
+      }
     }
+
   } catch (error) {
-    console.error("フォロー処理エラー", error)
+    console.error("フォロー処理エラー:", error)
+
+    alert(
+      error.response?.data?.error ||
+      "フォロー処理に失敗しました"
+    )
+
+  } finally {
+    isFollowProcessing.value = false
   }
 }
-const openFollowing = async () => {
-  console.log("フォロー中クリック時 user.value:", user.value)
-  console.log("フォロー中クリック時 user.value.id:", user.value.id)
 
+
+const openFollowing = async () => {
   try {
-    const res = await api.get(`/users/${user.value.id}/following`)
+    const res = await api.get(
+      `/users/${user.value.id}/following`
+    )
+
     followUsers.value = res.data
     followModalType.value = "following"
     showFollowModal.value = true
+
   } catch (error) {
     console.error("フォロー中一覧取得エラー:", error)
+
+    alert(
+      error.response?.data?.error ||
+      "フォロー中一覧を取得できませんでした"
+    )
   }
 }
+
+
+
 const openFollowers = async () => {
   try {
     const res = await api.get(
@@ -330,21 +444,32 @@ const openFollowers = async () => {
 
   } catch (error) {
     console.error("フォロワー一覧取得エラー:", error)
+
+    alert(
+      error.response?.data?.error ||
+      "フォロワー一覧を取得できませんでした"
+    )
   }
 }
+
+
+// モーダルを閉じる
 const closeFollowModal = () => {
   showFollowModal.value = false
 }
 
-
+// 初期処理
 onMounted(async () => {
   await fetchCurrentUser()
   await fetchUser()
-  await fetchTweets()
-  await fetchLikedTweets()
+
+  // 投稿を閲覧できる場合だけ取得
+  if (userLoaded.value && canViewPosts.value) {
+    await fetchTweets()
+    await fetchLikedTweets()
+  }
 })
 </script>
-
 
 <style scoped>
 /* =========================
@@ -516,6 +641,10 @@ onMounted(async () => {
     text-decoration: underline;
 }
 
+/* 閲覧できない場合 */
+
+
+
 /* =========================
    フォローボタン
 ========================= */
@@ -538,6 +667,11 @@ onMounted(async () => {
 
 .follow-button:hover {
     opacity: 0.85;
+}
+
+.follow-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* =========================
@@ -716,5 +850,40 @@ onMounted(async () => {
     text-align: center;
     color: var(--muted-text-color);
     padding: 40px 20px;
+}
+
+/* =========================
+   非公開アカウントの案内
+========================= */
+
+.private-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 300px;
+    padding: 40px 30px;
+
+    text-align: center;
+}
+
+.private-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.private-message h2 {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--text-color);
+}
+
+.private-message p {
+    max-width: 400px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted-text-color);
 }
 </style>

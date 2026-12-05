@@ -9,14 +9,18 @@ import ProfileView from '../views/ProfileView.vue'
 import UserProfile from '../views/UserProfile.vue'
 import ConfirmView from '../views/ConfirmView.vue'
 import SettingsView from '../views/SettingsView.vue'
+import NotificationsView from '../views/NotificationsView.vue'
 
 // 設定画面
 import AppearanceSettings from '../views/settings/AppearanceSettings.vue'
 import AccountSettings from '../views/settings/AccountSettings.vue'
 import NotificationSettings from '../views/settings/NotificationSettings.vue'
 import PrivacySettings from '../views/settings/PrivacySettings.vue'
-//ヘルプ画面
+import FollowRequests from '@/views/settings/FollowRequests.vue'
+
+// ヘルプ画面
 import HelpView from '../views/HelpView.vue'
+
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
 
@@ -99,6 +103,15 @@ const router = createRouter({
             component: NotificationSettings,
             meta: { requiresAuth: true },
         },
+
+        // 通知一覧
+        {
+            path: '/notifications',
+            name: 'notifications',
+            component: NotificationsView,
+            meta: { requiresAuth: true },
+        },
+
         // プライバシー・セキュリティ設定
         {
             path: '/settings/privacy',
@@ -106,6 +119,15 @@ const router = createRouter({
             component: PrivacySettings,
             meta: { requiresAuth: true },
         },
+
+        // フォローリクエスト
+        {
+            path: '/settings/follow-requests',
+            name: 'FollowRequests',
+            component: FollowRequests,
+            meta: { requiresAuth: true }
+        },
+
         // ヘルプ画面
         {
             path: '/help',

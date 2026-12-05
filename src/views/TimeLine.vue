@@ -13,6 +13,16 @@
       </button>
     </transition>
 
+    <!-- 通知バナー -->
+    <transition name="notification">
+      <div
+        v-if="notificationMessage"
+        class="notification-banner"
+      >
+        {{ notificationMessage }}
+      </div>
+    </transition>
+
     <!-- 中央タイムライン -->
     <div ref="timelineContaier" class="timeline-container">
 
@@ -78,7 +88,7 @@ import TweetForm from '@/components/TweetForm.vue'
 import TweetModal from '@/components/TweetModal.vue'
 import SidePanel from '@/components/SidePanel.vue'
 
-import cable from '@/cable'
+import createCable from '@/cable'
 
 
 // ==============================
@@ -98,6 +108,15 @@ const hasNewTweets = ref(false)
 const timelineContaier = ref(null)
 
 let timelineSubscription = null
+
+// 通知関連
+const notificationMessage = ref(null)
+
+let notificationSubscription = null
+
+let cable = null
+
+let notificationTimer = null
 
 
 // ==============================
@@ -193,6 +212,7 @@ const fetchTweets = async () => {
 }
 
 
+
 // ==============================
 // Action Cable
 // ==============================
@@ -201,6 +221,15 @@ onMounted(() => {
 
   fetchTweets()
 
+  // Action Cable接続を作成
+  cable = createCable()
+
+  if (!cable) {
+    console.log('ログイン情報がないため接続しません')
+    return
+  }
+
+  // タイムラインチャンネル
   timelineSubscription = cable.subscriptions.create(
 
     {
@@ -210,15 +239,11 @@ onMounted(() => {
     {
 
       connected() {
-
-        console.log('Action Cable 接続成功')
-
+        console.log('タイムライン接続成功')
       },
 
       disconnected() {
-
-        console.log('Action Cable 切断')
-
+        console.log('タイムライン切断')
       },
 
       received(data) {
@@ -226,6 +251,47 @@ onMounted(() => {
         console.log('Action Cable 新着:', data)
 
         hasNewTweets.value = true
+
+      }
+
+    }
+
+  )
+
+  // 通知チャンネル
+  notificationSubscription = cable.subscriptions.create(
+
+    {
+      channel: 'NotificationChannel'
+    },
+
+    {
+
+      connected() {
+        console.log('通知チャンネル接続成功')
+      },
+
+      disconnected() {
+        console.log('通知チャンネル切断')
+      },
+
+      received(data) {
+
+        console.log('新しい通知:', data)
+
+        // 通知メッセージを表示
+        notificationMessage.value =
+          data.message || '新しい通知があります'
+
+        // 前のタイマーを解除
+        clearTimeout(notificationTimer)
+
+        // 5秒後に通知を消す
+        notificationTimer = setTimeout(() => {
+
+          notificationMessage.value = null
+
+        }, 5000)
 
       }
 
@@ -242,13 +308,16 @@ onMounted(() => {
 
 onUnmounted(() => {
 
-  if (timelineSubscription) {
+  timelineSubscription?.unsubscribe()
 
-    timelineSubscription.unsubscribe()
+  notificationSubscription?.unsubscribe()
 
-  }
+  clearTimeout(notificationTimer)
+
+  cable?.disconnect()
 
 })
+
 
 
 // ==============================
@@ -664,6 +733,71 @@ const deleteTweet = async (id) => {
   opacity: 1;
 
   transform: translateX(-50%) translateY(0);
+
+}
+
+/* ==============================
+   通知バナー
+============================== */
+
+.notification-banner {
+
+  position: fixed;
+
+  top: 75px;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  z-index: 100000;
+
+  padding: 14px 28px;
+
+  border: 1px solid var(--border-color);
+
+  border-radius: 999px;
+
+  background: var(--panel-bg);
+
+  color: var(--text-color);
+
+  font-size: 14px;
+
+  font-weight: bold;
+
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.2);
+
+  backdrop-filter: blur(15px);
+
+}
+
+
+/* 通知アニメーション */
+
+.notification-enter-active,
+.notification-leave-active {
+
+  transition: all 0.3s ease;
+
+}
+
+.notification-enter-from,
+.notification-leave-to {
+
+  opacity: 0;
+
+  transform: translate(-50%, -20px);
+
+}
+
+.notification-enter-to,
+.notification-leave-from {
+
+  opacity: 1;
+
+  transform: translate(-50%, 0);
 
 }
 

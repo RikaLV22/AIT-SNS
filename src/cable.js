@@ -1,5 +1,16 @@
+
 import { createConsumer } from '@rails/actioncable'
 
-const cable = createConsumer('ws://localhost:3000/cable')
+const createCable = () => {
+  const token = localStorage.getItem('token')
 
-export default cable
+  if (!token) {
+    return null
+  }
+
+  return createConsumer(
+    `ws://localhost:3000/cable?token=${encodeURIComponent(token)}`
+  )
+}
+
+export default createCable
