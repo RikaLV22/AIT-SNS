@@ -78,12 +78,19 @@
     background-position: 0% 50%;
     }
 }
-  .logo-main{
+  .logo-main {
     font-size: 72px;
     font-weight: 900;
     margin-bottom: 24px;
     letter-spacing: -3px;
     color: #111;
+
+    /* 白い光の効果 */
+    text-shadow:
+        0 0 5px rgba(255, 255, 255, 0.9),
+        0 0 12px rgba(255, 255, 255, 0.8),
+        0 0 24px rgba(255, 255, 255, 0.7),
+        0 0 40px rgba(255, 255, 255, 0.5);
   }
 
   .logo-sub{

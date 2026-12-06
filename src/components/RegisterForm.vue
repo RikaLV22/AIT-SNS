@@ -244,6 +244,15 @@
     color: #d1d5db;
     font-size: 16px;
  }
+ .login-link span {
+    color: var(--muted-text-color);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.login-link span:hover {
+    text-decoration: underline;
+}
 
  
 </style>

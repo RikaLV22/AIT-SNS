@@ -1,15 +1,19 @@
+
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 const email = ref('')
 const password = ref('')
-const goRegister = () => {
-  router.push("/register")
-}
 
 const router = useRouter()
 
+// 新規登録画面へ移動
+const goRegister = () => {
+  router.push('/register')
+}
+
+// ログイン処理
 const login = async () => {
   try {
     const response = await fetch('http://localhost:3000/login', {
@@ -34,7 +38,7 @@ const login = async () => {
 
     console.log('保存完了')
 
-    // ★ログイン成功したら自動遷移（本命）
+    // ログイン成功後、タイムラインへ移動
     router.push('/timeline')
 
   } catch (err) {
@@ -42,37 +46,34 @@ const login = async () => {
     alert('エラーが発生しました')
   }
 }
-
-// ★仮ボタン
-const goTimeline = () => {
-  router.push('/timeline')
-}
 </script>
 
 <template>
-  <div><!--class="login-container">-->
+  <div class="login-container">
 
     <h1>ログイン</h1>
 
+    <!-- メールアドレス -->
     <input
       v-model="email"
-      placeholder="メールアドレス(愛知工業大学のメールアドレスのみ登録可能)"
+      type="email"
+      placeholder="メールアドレス（愛知工業大学のメールアドレスのみ登録可能）"
     />
 
-    <br><br>
-
+    <!-- パスワード -->
     <input
       v-model="password"
       type="password"
-      placeholder="パスワード" 
+      placeholder="パスワード"
+      @keyup.enter="login"
     />
-<!--パスワードは文字数や記号を含めるなどの制限のコメントが下に必要-->
-    <br><br>
 
+    <!-- ログインボタン -->
     <button @click="login">
       ログイン
     </button>
-    
+
+    <!-- 新規登録 -->
     <p class="register-link">
       アカウントをお持ちでないですか？
       <span @click="goRegister">
@@ -80,95 +81,198 @@ const goTimeline = () => {
       </span>
     </p>
 
-    <br><br>
-
-    <!-- 仮ボタン -->
-    <button @click="goTimeline">
-      タイムラインへ（仮）
-    </button>
-
   </div>
 </template>
 
 <style scoped>
-
-  input{
-    width: 100%;
-    max-width: 820px;
-    height: 74px;
-    display: block;
-    margin: 20px auto;
-    padding: 0 28px;
-    box-sizing: border-box;
-    border-radius: 22px;
-    border: 1px solid#d4d7de;
-    background: linear-gradient(180deg,#ffffff,#f7f8fb);
-    font-size: 24px;
-    color: #262626;
-    transition: 0.2s;
-    box-shadow: inset 0 1px 2px rgba(255,255,255,0.9),0 2px 10px rgba(0,0,0,0.03);
-  }
-  input::placeholder{
-    color: #8e8e93;
-  }
-  input:focus{
-    outline: none;
-    background: white;
-    border: 2px solid#0095f6;
-    box-shadow: 0 0 0 5px rgba(0,149,246,0.12);
-  }
-  button{
-    width: 50%;
-    max-width: 820px;
-    height: 74px;
-    display: block;
-    margin: 28px auto 0;
-    border: none;
-    border-radius: 999px;
-    background: linear-gradient(180deg,#498cd9,#2f6fd6);
-    color: white;
-    font-size: 28px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.2s;
-    box-shadow: 0 6px 18px rgba(0,95,246,0.18);
-  }
-  button:hover{
-    transform: translateY(-1px);
-    background: linear-gradient(180deg,#2a6fe0,#1659c0);
-  }
-  button:active{
-    transform: scale(0.985);
-  }
-  .register-link{
-    margin-top: 30px;
-    text-align: center;
-    color: #d1d5db;
-    font-size: 16px;
-  }
-  .register-link span{
-    color: #0095f6;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .register-link span:hover{
-    text-decoration: underline;
-  }
-
-</style>
-
-<!--
 .login-container {
-  max-width: 400px;
-  margin: 80px auto;
-  padding: 30px;
-
-  background: rgba(255,255,255,0.6);
-  backdrop-filter: blur(10px);
-
-  border-radius: 16px;
-  border: 1px solid rgba(0,0,0,0.1);
-
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
   text-align: center;
 }
--->
+
+/* ログイン見出し */
+.login-container h1 {
+  margin-bottom: 24px;
+  color: var(--text-color);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 2px;
+
+  text-shadow: none;
+}
+
+/* 入力欄 */
+input {
+  width: 100%;
+  max-width: 420px;
+  height: 60px;
+
+  display: block;
+  margin: 12px auto;
+  padding: 0 22px;
+  box-sizing: border-box;
+
+  border-radius: 16px;
+  border: 1px solid #d4d7de;
+
+  background: linear-gradient(
+    180deg,
+    #ffffff,
+    #f7f8fb
+  );
+
+  font-size: 18px;
+  color: #262626;
+
+  transition: 0.2s;
+
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,0.9),
+    0 2px 10px rgba(0,0,0,0.03);
+}
+
+/* プレースホルダー */
+input::placeholder {
+  color: #8e8e93;
+  font-size: 14px;
+}
+
+/* マウスを合わせたとき */
+input:hover {
+  border-color: #3b82f6;
+
+  box-shadow:
+    0 0 8px rgba(59, 130, 246, 0.7),
+    0 0 20px rgba(59, 130, 246, 0.6),
+    0 0 35px rgba(59, 130, 246, 0.4),
+    0 0 50px rgba(59, 130, 246, 0.25);
+}
+
+/* クリックして入力するとき */
+input:focus {
+  outline: none;
+  background: white;
+  border: 2px solid #2563eb;
+
+  box-shadow:
+    0 0 8px rgba(37, 99, 235, 0.9),
+    0 0 20px rgba(37, 99, 235, 0.8),
+    0 0 40px rgba(37, 99, 235, 0.65),
+    0 0 60px rgba(37, 99, 235, 0.4),
+    0 0 80px rgba(37, 99, 235, 0.2);
+}
+
+/* ログインボタン */
+button {
+  width: 100%;
+  max-width: 420px;
+  height: 60px;
+
+  display: block;
+  margin: 16px auto 0;
+
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 999px;
+
+  background: linear-gradient(
+    135deg,
+    #38bdf8,
+    #3b82f6,
+    #6366f1
+  );
+
+  color: white;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+  transition: all 0.25s ease;
+
+  box-shadow:
+    0 8px 24px rgba(59,130,246,0.35),
+    inset 0 1px 1px rgba(255,255,255,0.3);
+}
+
+/* ホバー */
+button:hover {
+  transform: translateY(-3px);
+
+  background: linear-gradient(
+    135deg,
+    #0ea5e9,
+    #2563eb,
+    #4f46e5
+  );
+
+  box-shadow:
+    0 12px 30px rgba(59,130,246,0.5),
+    inset 0 1px 1px rgba(255,255,255,0.3);
+}
+
+/* クリック */
+button:active {
+  transform: translateY(0) scale(0.97);
+
+  box-shadow:
+    0 3px 10px rgba(59,130,246,0.3);
+}
+
+/* 新規登録リンク */
+.register-link {
+  margin-top: 22px;
+  text-align: center;
+
+  /* テーマに応じて自動変更 */
+  color: var(--muted-text-color);
+
+  font-size: 15px;
+}
+
+.register-link span {
+  margin-left: 5px;
+  color: #38bdf8;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.register-link span:hover {
+  text-decoration: underline;
+}
+
+/* スマートフォン */
+@media (max-width: 600px) {
+  .login-container {
+    max-width: 100%;
+  }
+
+  input,
+  button {
+    max-width: 100%;
+    height: 56px;
+  }
+
+  input {
+    font-size: 16px;
+    padding: 0 16px;
+  }
+
+  input::placeholder {
+    font-size: 12px;
+  }
+
+  button {
+    font-size: 19px;
+  }
+
+  .login-container h1 {
+    font-size: 26px;
+  }
+
+  .register-link {
+    font-size: 13px;
+  }
+}
+</style>
