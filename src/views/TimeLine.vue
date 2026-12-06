@@ -127,9 +127,7 @@ const loadNewTweets = async () => {
 
   try {
 
-    const res = await api.get(
-      'http://localhost:3000/tweets'
-    )
+    const res = await api.get('/tweets')
 
     tweets.value = res.data
 
@@ -192,9 +190,7 @@ const fetchTweets = async () => {
 
   try {
 
-    const res = await api.get(
-      'http://localhost:3000/tweets'
-    )
+    const res = await api.get('/tweets')
 
     console.log('タイムライン:', res.data)
 
@@ -212,7 +208,6 @@ const fetchTweets = async () => {
 }
 
 
-
 // ==============================
 // Action Cable
 // ==============================
@@ -225,8 +220,11 @@ onMounted(() => {
   cable = createCable()
 
   if (!cable) {
+
     console.log('ログイン情報がないため接続しません')
+
     return
+
   }
 
   // タイムラインチャンネル
@@ -239,11 +237,15 @@ onMounted(() => {
     {
 
       connected() {
+
         console.log('タイムライン接続成功')
+
       },
 
       disconnected() {
+
         console.log('タイムライン切断')
+
       },
 
       received(data) {
@@ -268,11 +270,15 @@ onMounted(() => {
     {
 
       connected() {
+
         console.log('通知チャンネル接続成功')
+
       },
 
       disconnected() {
+
         console.log('通知チャンネル切断')
+
       },
 
       received(data) {
@@ -317,7 +323,6 @@ onUnmounted(() => {
   cable?.disconnect()
 
 })
-
 
 
 // ==============================
@@ -442,9 +447,7 @@ const deleteTweet = async (id) => {
 
   try {
 
-    await api.delete(
-      `/tweets/${id}`
-    )
+    await api.delete(`/tweets/${id}`)
 
     tweets.value = tweets.value.filter(
       item => item.tweet?.id !== id
@@ -507,6 +510,8 @@ const deleteTweet = async (id) => {
 
   width: 600px;
 
+  max-width: calc(100% - var(--sidebar-width));
+
   min-height: 100vh;
 
   max-height: 100vh;
@@ -521,12 +526,17 @@ const deleteTweet = async (id) => {
 
   border-right: 1px solid var(--border-color);
 
+  box-sizing: border-box;
+
+  flex-shrink: 0;
+
   transition:
+    width 0.25s ease,
+    max-width 0.25s ease,
     background 0.3s ease,
     border-color 0.3s ease;
 
   /* スクロールバーを非表示 */
-
   scrollbar-width: none;
 
   -ms-overflow-style: none;
@@ -555,7 +565,7 @@ const deleteTweet = async (id) => {
 
   left: 0;
 
-  width: 300px;
+  width: var(--sidebar-width);
 
   height: 100vh;
 
@@ -612,21 +622,6 @@ const deleteTweet = async (id) => {
 }
 
 
-/* 画面幅が狭い場合 */
-
-@media (max-width: 900px) {
-
-  .post-button {
-
-    left: auto;
-
-    right: 20px;
-
-  }
-
-}
-
-
 /* ==============================
    モーダルアニメーション
 ============================== */
@@ -638,6 +633,7 @@ const deleteTweet = async (id) => {
 
 }
 
+
 .modal-enter-from,
 .modal-leave-to {
 
@@ -646,6 +642,7 @@ const deleteTweet = async (id) => {
   transform: translateY(20px) scale(0.95);
 
 }
+
 
 .modal-enter-to,
 .modal-leave-from {
@@ -700,6 +697,7 @@ const deleteTweet = async (id) => {
 
 }
 
+
 .new-tweets-notification:hover {
 
   transform: translateX(-50%) translateY(-2px);
@@ -718,6 +716,7 @@ const deleteTweet = async (id) => {
 
 }
 
+
 .newtweets-enter-from,
 .newtweets-leave-to {
 
@@ -727,6 +726,7 @@ const deleteTweet = async (id) => {
 
 }
 
+
 .newtweets-enter-to,
 .newtweets-leave-from {
 
@@ -735,6 +735,7 @@ const deleteTweet = async (id) => {
   transform: translateX(-50%) translateY(0);
 
 }
+
 
 /* ==============================
    通知バナー
@@ -783,6 +784,7 @@ const deleteTweet = async (id) => {
 
 }
 
+
 .notification-enter-from,
 .notification-leave-to {
 
@@ -792,12 +794,130 @@ const deleteTweet = async (id) => {
 
 }
 
+
 .notification-enter-to,
 .notification-leave-from {
 
   opacity: 1;
 
   transform: translate(-50%, 0);
+
+}
+
+
+/* ==============================
+   小さめのPC
+   900px〜1199px
+============================== */
+
+@media (min-width: 900px) and (max-width: 1199px) {
+
+  .timeline-container {
+
+    width: 600px;
+
+  }
+
+  .post-button {
+
+    left: auto;
+
+    right: 30px;
+
+  }
+
+}
+
+
+/* ==============================
+   タブレット・ウィンドウ分割
+   600px〜899px
+============================== */
+
+@media (min-width: 600px) and (max-width: 899px) {
+
+  .timeline-container {
+
+    width: calc(100% - var(--sidebar-width));
+
+    max-width: none;
+
+    margin-left: var(--sidebar-width);
+
+    margin-right: 0;
+
+  }
+
+  .post-button {
+
+    left: auto;
+
+    right: 20px;
+
+    bottom: 25px;
+
+    width: 65px;
+
+    height: 65px;
+
+    border-radius: 50%;
+
+  }
+
+}
+
+
+/* ==============================
+   スマートフォン
+   599px以下
+============================== */
+
+@media (max-width: 599px) {
+
+  .timeline-container {
+
+    width: calc(100% - var(--sidebar-width));
+
+    max-width: none;
+
+    margin-left: var(--sidebar-width);
+
+    margin-right: 0;
+
+  }
+
+  .post-button {
+
+    left: auto;
+
+    right: 15px;
+
+    bottom: 20px;
+
+    width: 55px;
+
+    height: 55px;
+
+    border-radius: 50%;
+
+    font-size: 14px;
+
+  }
+
+}
+
+
+/* ==============================
+   高さが小さい画面
+============================== */
+
+@media (max-height: 650px) {
+
+  .post-button {
+
+    bottom: 20px;
+
+  }
 
 }
 

@@ -205,8 +205,8 @@ onMounted(fetchRequests)
 
 <style scoped>
 
-/* 全体レイアウト */
 
+/* 全体レイアウト */
 .page-layout {
   min-height: 100vh;
   background: var(--bg-color);
@@ -214,15 +214,14 @@ onMounted(fetchRequests)
 }
 
 .main-content {
-  margin-left: 300px;
-  width: calc(100% - 300px);
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
   min-height: 100vh;
   box-sizing: border-box;
   border-left: 1px solid var(--border-color);
 }
 
 /* ページヘッダー */
-
 .page-header {
   position: sticky;
   top: 0;
@@ -245,10 +244,10 @@ onMounted(fetchRequests)
 }
 
 /* 戻るボタン */
-
 .back-button {
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
 
   border: none;
   border-radius: 50%;
@@ -265,7 +264,6 @@ onMounted(fetchRequests)
 }
 
 /* フォローリクエスト */
-
 .follow-requests {
   width: 100%;
   padding: 25px 30px;
@@ -281,7 +279,6 @@ onMounted(fetchRequests)
 }
 
 /* 申請一覧 */
-
 .request-list {
   display: flex;
   flex-direction: column;
@@ -299,10 +296,10 @@ onMounted(fetchRequests)
 }
 
 /* ユーザー情報 */
-
 .user-info {
   min-width: 0;
   cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 .user-info:hover .user-name {
@@ -319,10 +316,10 @@ onMounted(fetchRequests)
   color: var(--muted-text-color);
   font-size: 13px;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 /* 承認・拒否ボタン */
-
 .actions {
   display: flex;
   gap: 8px;
@@ -344,7 +341,6 @@ onMounted(fetchRequests)
 }
 
 /* 承認 */
-
 .approve-button {
   background: var(--accent-color);
   color: white;
@@ -355,7 +351,6 @@ onMounted(fetchRequests)
 }
 
 /* 拒否 */
-
 .reject-button {
   background: var(--panel-bg);
   color: var(--text-color);
@@ -368,7 +363,6 @@ onMounted(fetchRequests)
 }
 
 /* 読み込み・申請なし */
-
 .loading,
 .empty-message {
   padding: 40px 10px;
@@ -380,24 +374,56 @@ onMounted(fetchRequests)
   color: #e05252;
   margin-bottom: 16px;
   font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
-/* 画面幅対応 */
+/* タブレット */
+@media (max-width: 900px) {
+  .follow-requests {
+    padding: 22px 24px;
+  }
+}
 
+/* スマートフォン */
 @media (max-width: 600px) {
+  .page-header {
+    height: 64px;
+    gap: 10px;
+    padding: 0 14px;
+  }
 
-  .main-content {
-    margin-left: 0;
-    width: 100%;
+  .page-header h1 {
+    font-size: 18px;
+  }
+
+  .back-button {
+    width: 36px;
+    height: 36px;
+    font-size: 23px;
   }
 
   .follow-requests {
-    padding: 20px;
+    padding: 20px 16px;
+  }
+
+  .description {
+    font-size: 13px;
   }
 
   .request-item {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
+    gap: 14px;
+    padding: 18px 0;
+  }
+
+  .user-name {
+    font-size: 14px;
+  }
+
+  .username {
+    font-size: 12px;
   }
 
   .actions {
@@ -406,8 +432,15 @@ onMounted(fetchRequests)
 
   .actions button {
     flex: 1;
+    padding: 10px 12px;
   }
 
+  .loading,
+  .empty-message {
+    padding: 35px 10px;
+    font-size: 13px;
+  }
 }
+
 
 </style>

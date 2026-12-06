@@ -277,6 +277,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+
 /* ページ全体 */
 .notifications-page {
   min-height: 100vh;
@@ -286,8 +287,8 @@ onUnmounted(() => {
 
 /* メインコンテンツ */
 .notifications-content {
-  margin-left: 300px;
-  width: calc(100% - 300px);
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
   min-height: 100vh;
   border-left: 1px solid var(--border-color);
   box-sizing: border-box;
@@ -299,7 +300,7 @@ onUnmounted(() => {
   top: 0;
   z-index: 100;
 
-  height: 70px;
+  min-height: 70px;
   display: flex;
   align-items: center;
   gap: 15px;
@@ -324,6 +325,7 @@ onUnmounted(() => {
 .back-button {
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
 
   border: none;
   border-radius: 50%;
@@ -342,6 +344,8 @@ onUnmounted(() => {
 /* 通知一覧 */
 .notification-list {
   min-height: 300px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .notification-item {
@@ -430,6 +434,7 @@ onUnmounted(() => {
 
   font-size: 14px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 /* 操作ボタン */
@@ -489,6 +494,7 @@ onUnmounted(() => {
   padding: 70px 30px;
   text-align: center;
   color: var(--muted-text-color);
+  overflow-wrap: anywhere;
 }
 
 .empty-message h2 {
@@ -505,15 +511,39 @@ onUnmounted(() => {
   margin-bottom: 15px;
 }
 
-/* レスポンシブ */
+/* タブレット */
 @media (max-width: 900px) {
-  .notifications-content {
-    margin-left: 300px;
-    width: calc(100% - 300px);
+  .notifications-header {
+    padding: 0 16px;
+  }
+
+  .notification-item {
+    padding: 20px 18px;
   }
 }
 
+/* スマートフォン */
 @media (max-width: 600px) {
+  .notifications-header {
+    min-height: 64px;
+    gap: 10px;
+    padding: 0 12px;
+  }
+
+  .notifications-header h1 {
+    font-size: 18px;
+  }
+
+  .notification-count {
+    font-size: 11px;
+  }
+
+  .back-button {
+    width: 36px;
+    height: 36px;
+    font-size: 23px;
+  }
+
   .notification-item {
     padding: 18px 12px;
     gap: 10px;
@@ -525,8 +555,51 @@ onUnmounted(() => {
     font-size: 16px;
   }
 
-  .notifications-header {
-    padding: 0 12px;
+  .notification-header {
+    gap: 6px;
+  }
+
+  .actor-name {
+    font-size: 13px;
+  }
+
+  .notification-date {
+    font-size: 11px;
+  }
+
+  .notification-message {
+    font-size: 13px;
+  }
+
+  .notification-actions {
+    gap: 7px;
+  }
+
+  .action-button,
+  .delete-button,
+  .retry-button {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  .unread-indicator {
+    top: 22px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+  }
+
+  .empty-message {
+    padding: 55px 18px;
+  }
+
+  .empty-message h2 {
+    font-size: 18px;
+  }
+
+  .empty-message p {
+    font-size: 13px;
   }
 }
+
 </style>

@@ -727,6 +727,7 @@ const toggleFollow = async () => {
 </script>
 
 <style scoped>
+
 /* =========================
    プロフィール全体
 ========================= */
@@ -737,10 +738,11 @@ const toggleFollow = async () => {
 }
 
 .profile-content {
-    margin-left: 300px;
-    width: calc(100% - 300px);
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
     min-height: 100vh;
     border-left: 1px solid var(--border-color);
+    box-sizing: border-box;
 }
 
 /* =========================
@@ -751,7 +753,7 @@ const toggleFollow = async () => {
     top: 0;
     z-index: 100;
 
-    height: 70px;
+    min-height: 70px;
     display: flex;
     align-items: center;
     gap: 15px;
@@ -759,6 +761,7 @@ const toggleFollow = async () => {
 
     background: var(--bg-color);
     border-bottom: 1px solid var(--border-color);
+    box-sizing: border-box;
 }
 
 .profile-header h1 {
@@ -775,6 +778,7 @@ const toggleFollow = async () => {
 .back-button {
     width: 40px;
     height: 40px;
+    flex-shrink: 0;
     border: none;
     border-radius: 50%;
     background: transparent;
@@ -816,6 +820,7 @@ const toggleFollow = async () => {
 .profile-info {
     position: relative;
     padding: 20px 30px 25px;
+    box-sizing: border-box;
 }
 
 /* プロフィールアイコン */
@@ -878,9 +883,27 @@ const toggleFollow = async () => {
     background: var(--border-color);
 }
 
+/* フォローボタン */
+.follow-button {
+    float: right;
+    margin-left: 10px;
+    padding: 10px 20px;
+
+    border: none;
+    border-radius: 999px;
+
+    background: var(--accent-color);
+    color: white;
+
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 /* ユーザー情報 */
 .user-info {
     margin-top: 65px;
+    overflow-wrap: anywhere;
 }
 
 .user-info h2 {
@@ -897,11 +920,13 @@ const toggleFollow = async () => {
 .bio {
     font-size: 16px;
     margin-bottom: 18px;
+    line-height: 1.7;
 }
 
 .user-detail {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 10px 20px;
     color: var(--muted-text-color);
     font-size: 14px;
     margin-bottom: 18px;
@@ -912,7 +937,8 @@ const toggleFollow = async () => {
 ========================= */
 .follow-info {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 12px 20px;
     font-size: 14px;
     color: var(--muted-text-color);
 }
@@ -940,6 +966,7 @@ const toggleFollow = async () => {
 
 .tab {
     flex: 1;
+    min-width: 0;
     border: none;
     background: transparent;
     color: var(--muted-text-color);
@@ -973,6 +1000,8 @@ const toggleFollow = async () => {
 ========================= */
 .posts {
     min-height: 300px;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .posts :deep(.tweet-card) {
@@ -1004,6 +1033,9 @@ const toggleFollow = async () => {
     justify-content: center;
     align-items: center;
 
+    padding: 16px;
+    box-sizing: border-box;
+
     background: rgba(0, 0, 0, 0.55);
 
     z-index: 1000;
@@ -1017,7 +1049,7 @@ const toggleFollow = async () => {
     isolation: isolate;
 
     width: 500px;
-    max-width: 90%;
+    max-width: 100%;
     max-height: 85vh;
 
     overflow-y: auto;
@@ -1048,11 +1080,8 @@ const toggleFollow = async () => {
     top: 0;
     left: 0;
     right: 0;
-
     height: 1px;
-
     background: rgba(255, 255, 255, 0.55);
-
     pointer-events: none;
 }
 
@@ -1061,6 +1090,7 @@ const toggleFollow = async () => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     margin-bottom: 24px;
 }
 
@@ -1070,6 +1100,7 @@ const toggleFollow = async () => {
 }
 
 .close-button {
+    flex-shrink: 0;
     border: none;
     background: transparent;
     color: var(--text-color);
@@ -1144,10 +1175,8 @@ const toggleFollow = async () => {
 .edit-icon-preview {
     width: 90px;
     height: 90px;
-
     border-radius: 50%;
     object-fit: cover;
-
     display: block;
     margin-bottom: 10px;
 }
@@ -1155,13 +1184,10 @@ const toggleFollow = async () => {
 .edit-header-preview {
     width: 100%;
     max-height: 140px;
-
     aspect-ratio: 3 / 1;
     object-fit: cover;
-
     display: block;
     margin-bottom: 10px;
-
     border-radius: 8px;
 }
 
@@ -1211,7 +1237,7 @@ const toggleFollow = async () => {
 ========================= */
 .follow-modal {
     width: 500px;
-    max-width: 90%;
+    max-width: 100%;
     max-height: 70vh;
 
     background: var(--panel-bg);
@@ -1257,6 +1283,7 @@ const toggleFollow = async () => {
 }
 
 .follow-user-icon {
+    flex-shrink: 0;
     width: 50px;
     height: 50px;
 
@@ -1271,9 +1298,11 @@ const toggleFollow = async () => {
 }
 
 .follow-user-info {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 3px;
+    overflow-wrap: anywhere;
 }
 
 .follow-user-info span {
@@ -1297,6 +1326,9 @@ const toggleFollow = async () => {
     justify-content: center;
     align-items: center;
 
+    padding: 16px;
+    box-sizing: border-box;
+
     background: rgba(0, 0, 0, 0.85);
 
     z-index: 2000;
@@ -1316,18 +1348,14 @@ const toggleFollow = async () => {
 .image-preview-modal img {
     max-width: 100%;
     max-height: 100%;
-
     object-fit: contain;
-
     border-radius: 8px;
-
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
 .image-preview-modal img.preview-icon {
     width: min(450px, 80vw);
     height: min(450px, 80vw);
-
     border-radius: 50%;
     object-fit: cover;
 }
@@ -1355,12 +1383,177 @@ const toggleFollow = async () => {
 }
 
 /* =========================
-   画面幅対応
+   タブレット
 ========================= */
 @media (max-width: 900px) {
-    .profile-content {
-        margin-left: 300px;
-        width: calc(100% - 300px);
+    .profile-info {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .profile-icon {
+        left: 22px;
+        width: 130px;
+        height: 130px;
+        top: -65px;
+    }
+
+    .user-info {
+        margin-top: 60px;
+    }
+
+    .profile-tabs {
+        height: 56px;
+    }
+
+    .tab {
+        font-size: 14px;
     }
 }
+
+/* =========================
+   スマートフォン
+========================= */
+@media (max-width: 600px) {
+    .profile-header {
+        min-height: 64px;
+        padding: 0 12px;
+        gap: 10px;
+    }
+
+    .profile-header h1 {
+        font-size: 18px;
+    }
+
+    .back-button {
+        width: 36px;
+        height: 36px;
+        font-size: 23px;
+    }
+
+    .cover {
+        height: 150px;
+    }
+
+    .profile-info {
+        padding: 16px 14px 22px;
+    }
+
+    .profile-icon {
+        top: -48px;
+        left: 14px;
+        width: 96px;
+        height: 96px;
+        font-size: 55px;
+    }
+
+    .profile-edit,
+    .follow-button {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .follow-button {
+        margin-left: 6px;
+    }
+
+    .user-info {
+        margin-top: 60px;
+    }
+
+    .user-info h2 {
+        font-size: 21px;
+    }
+
+    .username {
+        font-size: 13px;
+        margin-bottom: 14px;
+    }
+
+    .bio {
+        font-size: 14px;
+    }
+
+    .user-detail {
+        font-size: 12px;
+        gap: 8px 14px;
+    }
+
+    .follow-info {
+        font-size: 13px;
+        gap: 10px 16px;
+    }
+
+    .profile-tabs {
+        height: 52px;
+    }
+
+    .tab {
+        font-size: 12px;
+    }
+
+    .tab.active::after {
+        height: 3px;
+    }
+
+    .empty-post {
+        padding: 45px 16px;
+    }
+
+    .empty-post h2 {
+        font-size: 19px;
+    }
+
+    .empty-post p {
+        font-size: 13px;
+    }
+
+    .edit-modal {
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .modal-header h2 {
+        font-size: 18px;
+    }
+
+    .edit-form {
+        gap: 16px;
+    }
+
+    .edit-form input,
+    .edit-form textarea {
+        font-size: 14px;
+    }
+
+    .follow-modal-header {
+        padding: 15px;
+    }
+
+    .follow-modal-header h2 {
+        font-size: 18px;
+    }
+
+    .follow-user {
+        padding: 12px 15px;
+        gap: 10px;
+    }
+
+    .follow-user-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 23px;
+    }
+
+    .image-preview-modal {
+        width: 100%;
+        height: 75%;
+    }
+
+    .image-preview-close {
+        top: -40px;
+        right: 0;
+    }
+}
+
 </style>

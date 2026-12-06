@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400&display=swap');
 
 /* =========================
-   ① テーマカラー
+   ① テーマカラー・共通設定
 ========================= */
 
 :root {
@@ -16,8 +16,10 @@
   --border-color: rgba(255, 255, 255, 0.15);
 
   --muted-text-color: #aab7c4;
-}
 
+  /* サイドバーの幅 */
+  --sidebar-width: 300px;
+}
 
 /* ライトモード */
 html[data-theme="light"] {
@@ -32,7 +34,6 @@ html[data-theme="light"] {
 
   --muted-text-color: #64748b;
 }
-
 
 /* =========================
    ② ページ全体
@@ -63,7 +64,6 @@ body {
   min-height: 100vh;
   color: var(--text-color);
 }
-
 
 /* =========================
    ③ ネオン背景
@@ -110,7 +110,6 @@ body::before {
 html[data-theme="light"] body::before {
   opacity: 0.25;
 }
-
 
 /* =========================
    ④ 背景グリッド
@@ -162,7 +161,6 @@ html[data-theme="light"] body::after {
     );
 }
 
-
 /* =========================
    ⑤ 共通パーツ
 ========================= */
@@ -180,7 +178,6 @@ button {
     color 0.3s ease,
     border-color 0.3s ease;
 }
-
 
 /* =========================
    ⑥ アニメーション
@@ -205,5 +202,30 @@ button {
 
   100% {
     transform: translate(3%, -2%) scale(1);
+  }
+}
+
+/* =========================
+   ⑦ レスポンシブ共通設定
+========================= */
+
+/* 小さめのPC */
+@media (min-width: 900px) and (max-width: 1199px) {
+  :root {
+    --sidebar-width: 240px;
+  }
+}
+
+/* タブレット・ウィンドウ分割 */
+@media (min-width: 600px) and (max-width: 899px) {
+  :root {
+    --sidebar-width: 76px;
+  }
+}
+
+/* スマートフォン */
+@media (max-width: 599px) {
+  :root {
+    --sidebar-width: 64px;
   }
 }

@@ -25,28 +25,7 @@
 
       </header>
 
-      <!-- 利用ガイド -->
-      <section id="guide" class="help-section">
-        <h2>利用ガイド</h2>
-        <p class="section-description">
-          AIT COMMUNITYの主な機能と使い方を紹介します。
-        </p>
-
-        <div class="help-grid">
-          <article
-            v-for="guide in guideList"
-            :key="guide.title"
-            class="help-card"
-          >
-            <div class="guide-icon">
-              {{ guide.icon }}
-            </div>
-            <h3>{{ guide.title }}</h3>
-            <p>{{ guide.description }}</p>
-          </article>
-        </div>
-      </section>
-
+      
       <!-- FAQ -->
       <section id="faq" class="help-section">
         <h2>よくある質問</h2>
@@ -234,39 +213,6 @@ const toggleFaq = (index) => {
   openFaq.value = openFaq.value === index ? null : index
 }
 
-// 利用ガイド
-const guideList = [
-  {
-    icon: '📝',
-    title: '投稿・タイムライン',
-    description: '投稿の作成や削除、返信、タイムラインでの投稿の閲覧方法を紹介します。'
-  },
-  {
-    icon: '👤',
-    title: 'プロフィール',
-    description: 'プロフィール情報やアイコン画像の編集、他のユーザーのプロフィール確認について紹介します。'
-  },
-  {
-    icon: '❤️',
-    title: 'いいね・リポスト',
-    description: '気に入った投稿へのいいねやリポスト、いいねした投稿の確認方法を紹介します。'
-  },
-  {
-    icon: '🤝',
-    title: 'フォロー',
-    description: '他のユーザーのフォローやフォロー解除、フォロー・フォロワー一覧の確認方法を紹介します。'
-  },
-  {
-    icon: '⚙️',
-    title: 'アカウント設定',
-    description: 'メールアドレスやパスワードの変更、アカウント削除などの設定について紹介します。'
-  },
-  {
-    icon: '🔔',
-    title: '通知設定・外観',
-    description: '通知の受信設定やライトモード・ダークモードの切り替え方法を紹介します。'
-  }
-]
 
 // FAQ
 const faqList = [
@@ -372,6 +318,7 @@ const submitInquiry = async () => {
 </script>
 
 <style scoped>
+
 /* ページ全体 */
 .help-page {
   min-height: 100vh;
@@ -381,9 +328,10 @@ const submitInquiry = async () => {
 
 /* メインコンテンツ */
 .help-content {
-  margin-left: 300px;
-  padding: 0 40px 40px;
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
   max-width: 1100px;
+  padding: 0 40px 40px;
   box-sizing: border-box;
   border-left: 1px solid var(--border-color);
 }
@@ -456,42 +404,7 @@ const submitInquiry = async () => {
   line-height: 1.7;
 }
 
-/* 利用ガイド */
-.help-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
 
-.help-card {
-  padding: 25px;
-  background: var(--panel-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
-  transition: 0.2s;
-}
-
-.help-card:hover {
-  border-color: var(--accent-color);
-  transform: translateY(-2px);
-}
-
-.guide-icon {
-  margin-bottom: 14px;
-  font-size: 25px;
-}
-
-.help-card h3 {
-  margin: 0 0 12px;
-  font-size: 18px;
-}
-
-.help-card p {
-  margin: 0;
-  color: var(--muted-text-color);
-  font-size: 14px;
-  line-height: 1.7;
-}
 
 /* FAQ */
 .faq-list {
@@ -501,6 +414,7 @@ const submitInquiry = async () => {
 }
 
 .faq-item {
+  min-width: 0;
   overflow: hidden;
   background: var(--panel-bg);
   border: 1px solid var(--border-color);
@@ -541,6 +455,7 @@ const submitInquiry = async () => {
 
 /* お問い合わせフォーム */
 .contact-card {
+  min-width: 0;
   padding: 30px;
   background: var(--panel-bg);
   border: 1px solid var(--border-color);
@@ -569,6 +484,7 @@ const submitInquiry = async () => {
 .form-group select,
 .form-group textarea {
   width: 100%;
+  max-width: 100%;
   padding: 13px 14px;
   box-sizing: border-box;
   border: 1px solid var(--border-color);
@@ -654,41 +570,79 @@ const submitInquiry = async () => {
   }
 }
 
+/* スマートフォン */
 @media (max-width: 600px) {
   .help-content {
-    margin-left: 0;
-    padding: 0 18px 24px;
+    padding: 0 14px 24px;
   }
 
   .help-header {
-    margin-left: -18px;
-    margin-right: -18px;
-    gap: 10px;
+    margin-left: -14px;
+    margin-right: -14px;
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .back-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header-text {
+    min-width: 0;
   }
 
   .header-text h1 {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   .header-text p {
     font-size: 11px;
   }
 
+  .help-section {
+    margin-bottom: 35px;
+  }
+
   .help-section h2 {
-    font-size: 20px;
+    font-size: 19px;
+  }
+
+  .section-description {
+    font-size: 13px;
+  }
+
+  .help-card {
+    padding: 20px;
+  }
+
+  .help-card h3 {
+    font-size: 16px;
+  }
+
+  .help-card p {
+    font-size: 13px;
   }
 
   .contact-card {
-    padding: 20px 16px;
+    padding: 18px 14px;
   }
 
   .faq-question {
-    padding: 17px;
+    padding: 16px;
     font-size: 14px;
   }
 
   .faq-answer {
-    padding: 0 17px 17px;
+    padding: 0 16px 16px;
+    font-size: 13px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-size: 13px;
   }
 }
+
 </style>

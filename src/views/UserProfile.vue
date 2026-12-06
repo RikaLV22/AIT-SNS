@@ -543,6 +543,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+
 /* =========================
    プロフィール全体
 ========================= */
@@ -554,10 +555,11 @@ onMounted(async () => {
 }
 
 .profile-content {
-    margin-left: 300px;
-    width: calc(100% - 300px);
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
     min-height: 100vh;
     border-left: 1px solid var(--border-color);
+    box-sizing: border-box;
 }
 
 /* =========================
@@ -569,17 +571,15 @@ onMounted(async () => {
     top: 0;
     z-index: 100;
 
-    height: 70px;
+    min-height: 70px;
     display: flex;
     align-items: center;
     gap: 15px;
     padding: 0 20px;
 
     background: var(--bg-color);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-
     border-bottom: 1px solid var(--border-color);
+    box-sizing: border-box;
 }
 
 .profile-header h1 {
@@ -597,6 +597,7 @@ onMounted(async () => {
 .back-button {
     width: 40px;
     height: 40px;
+    flex-shrink: 0;
     border: none;
     border-radius: 50%;
     background: transparent;
@@ -642,6 +643,7 @@ onMounted(async () => {
 .profile-info {
     position: relative;
     padding: 20px 30px 25px;
+    box-sizing: border-box;
 }
 
 /* プロフィールアイコン */
@@ -690,6 +692,7 @@ onMounted(async () => {
 
 .user-info {
     margin-top: 65px;
+    overflow-wrap: anywhere;
 }
 
 .user-info h2 {
@@ -708,6 +711,7 @@ onMounted(async () => {
     font-size: 16px;
     margin-bottom: 18px;
     color: var(--text-color);
+    line-height: 1.7;
 }
 
 /* =========================
@@ -716,7 +720,8 @@ onMounted(async () => {
 
 .follow-info {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 12px 20px;
     font-size: 14px;
     color: var(--muted-text-color);
     margin-top: 20px;
@@ -775,6 +780,7 @@ onMounted(async () => {
 
 .profile-tabs button {
     flex: 1;
+    min-width: 0;
     border: none;
     background: transparent;
     color: var(--muted-text-color);
@@ -811,6 +817,7 @@ onMounted(async () => {
 .posts {
     width: 100%;
     min-height: 300px;
+    box-sizing: border-box;
 }
 
 .posts :deep(.tweet-card) {
@@ -830,6 +837,10 @@ onMounted(async () => {
 .modal-overlay {
     position: fixed;
     inset: 0;
+
+    padding: 16px;
+    box-sizing: border-box;
+
     background: rgba(0, 0, 0, 0.6);
 
     display: flex;
@@ -845,7 +856,7 @@ onMounted(async () => {
 
 .follow-modal {
     width: 500px;
-    max-width: 90%;
+    max-width: 100%;
     max-height: 70vh;
 
     background: var(--panel-bg);
@@ -869,6 +880,8 @@ onMounted(async () => {
 
     background: var(--panel-bg);
     border-bottom: 1px solid var(--border-color);
+
+    z-index: 1;
 }
 
 .follow-modal-header h2 {
@@ -877,6 +890,7 @@ onMounted(async () => {
 }
 
 .close-button {
+    flex-shrink: 0;
     border: none;
     background: transparent;
     color: var(--text-color);
@@ -922,9 +936,11 @@ onMounted(async () => {
 }
 
 .follow-user-info {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 3px;
+    overflow-wrap: anywhere;
 }
 
 .follow-user-info strong {
@@ -955,6 +971,7 @@ onMounted(async () => {
     padding: 40px 30px;
 
     text-align: center;
+    box-sizing: border-box;
 }
 
 .private-icon {
@@ -990,7 +1007,8 @@ onMounted(async () => {
     justify-content: center;
     align-items: center;
 
-    padding: 30px;
+    padding: 16px;
+    box-sizing: border-box;
 
     background: rgba(0, 0, 0, 0.85);
 }
@@ -1050,4 +1068,162 @@ onMounted(async () => {
 .image-preview-close:hover {
     background: rgba(255, 255, 255, 0.3);
 }
+
+/* =========================
+   タブレット
+========================= */
+
+@media (max-width: 900px) {
+    .profile-info {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .profile-icon {
+        left: 22px;
+        width: 130px;
+        height: 130px;
+        top: -65px;
+    }
+
+    .user-info {
+        margin-top: 60px;
+    }
+
+    .profile-tabs {
+        height: 56px;
+    }
+
+    .profile-tabs button {
+        font-size: 14px;
+    }
+}
+
+/* =========================
+   スマートフォン
+========================= */
+
+@media (max-width: 600px) {
+    .profile-header {
+        min-height: 64px;
+        padding: 0 12px;
+        gap: 10px;
+    }
+
+    .profile-header h1 {
+        font-size: 18px;
+    }
+
+    .back-button {
+        width: 36px;
+        height: 36px;
+        font-size: 23px;
+    }
+
+    .cover {
+        height: 150px;
+    }
+
+    .profile-info {
+        padding: 16px 14px 22px;
+    }
+
+    .profile-icon {
+        top: -48px;
+        left: 14px;
+        width: 96px;
+        height: 96px;
+        font-size: 55px;
+    }
+
+    .follow-button {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .user-info {
+        margin-top: 60px;
+    }
+
+    .user-info h2 {
+        font-size: 21px;
+    }
+
+    .username {
+        font-size: 13px;
+        margin-bottom: 14px;
+    }
+
+    .bio {
+        font-size: 14px;
+    }
+
+    .follow-info {
+        font-size: 13px;
+        gap: 10px 16px;
+    }
+
+    .profile-tabs {
+        height: 52px;
+    }
+
+    .profile-tabs button {
+        font-size: 13px;
+    }
+
+    .profile-tabs button.active::after {
+        height: 3px;
+    }
+
+    .empty-message {
+        padding: 45px 16px;
+        font-size: 14px;
+    }
+
+    .follow-modal-header {
+        padding: 15px;
+    }
+
+    .follow-modal-header h2 {
+        font-size: 18px;
+    }
+
+    .follow-user {
+        padding: 12px 15px;
+        gap: 10px;
+    }
+
+    .follow-user-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 23px;
+    }
+
+    .private-message {
+        padding: 35px 18px;
+    }
+
+    .private-message h2 {
+        font-size: 18px;
+    }
+
+    .private-message p {
+        font-size: 13px;
+    }
+
+    .image-preview-modal {
+        max-width: 100%;
+    }
+
+    .image-preview-modal img.preview-icon {
+        width: min(350px, 75vw);
+        height: min(350px, 75vw);
+    }
+
+    .image-preview-close {
+        top: -40px;
+        right: 0;
+    }
+}
+
 </style>
