@@ -16,7 +16,7 @@ import AppearanceSettings from '../views/settings/AppearanceSettings.vue'
 import AccountSettings from '../views/settings/AccountSettings.vue'
 import NotificationSettings from '../views/settings/NotificationSettings.vue'
 import PrivacySettings from '../views/settings/PrivacySettings.vue'
-import FollowRequests from '@/views/settings/FollowRequests.vue'
+import FollowRequests from '@/views/FollowRequests.vue'
 
 // ヘルプ画面
 import HelpView from '../views/HelpView.vue'
