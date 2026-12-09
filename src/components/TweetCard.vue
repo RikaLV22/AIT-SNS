@@ -20,20 +20,44 @@
 
       <!-- ツイートヘッダー -->
       <div class="tweet-header">
-        <strong
-          class="tweet-user-name"
+
+        <!-- プロフィールアイコン -->
+        <div
+          class="tweet-avatar"
           @click.stop="openUserProfile"
         >
-          {{ localTweet.user?.name }}
-        </strong>
+          <img
+            v-if="localTweet.user?.icon_image_url"
+            :src="localTweet.user.icon_image_url"
+            alt="プロフィール画像"
+          />
 
-        <span class="username">
-          @{{ localTweet.user?.username }}
-        </span>
+          <UserRound
+            v-else
+            :size="24"
+          />
+        </div>
 
-        <span class="tweet-time">
-          ・{{ formatTweetTime(localTweet.created_at) }}
-        </span>
+        <!-- ユーザー情報 -->
+        <div class="tweet-user-info">
+
+          <strong
+            class="tweet-user-name"
+            @click.stop="openUserProfile"
+          >
+            {{ localTweet.user?.name }}
+          </strong>
+
+          <span class="username">
+            @{{ localTweet.user?.username }}
+          </span>
+
+          <span class="tweet-time">
+            ・{{ formatTweetTime(localTweet.created_at) }}
+          </span>
+
+        </div>
+
       </div>
 
       <!-- いいね情報 -->
@@ -256,7 +280,8 @@ import {
   Heart,
   MessageCircle,
   Repeat2,
-  Trash2
+  Trash2,
+  UserRound
 } from 'lucide-vue-next'
 
 
@@ -671,9 +696,50 @@ const formatDetailedTime = (createdAt) => {
 
 .tweet-header {
   display: flex;
-  gap: 8px;
+  gap: 12px;
+  align-items: center;
+}
+
+/* プロフィールアイコン */
+
+.tweet-avatar {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  color: var(--muted-text-color);
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.tweet-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tweet-avatar:hover {
+  opacity: 0.8;
+  transform: scale(1.05);
+}
+
+/* ユーザー情報 */
+
+.tweet-user-info {
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
 }
 
 .tweet-user-name {
