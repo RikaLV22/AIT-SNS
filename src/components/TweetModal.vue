@@ -1,35 +1,52 @@
+
 <!-- ツイートを押した時に画面の手前にツイートの詳細を表示させる -->
 <template>
-
   <div class="overlay" @click="emit('close')">
 
-    
+    <div class="modal" @click.stop>
 
-      <div class="modal" @click.stop>
+      <div class="modal-top">
+        <button
+          v-if="canBack"
+          class="back"
+          @click="emit('back')"
+        >
+          ←
+        </button>
 
-        <div class="modal-top">
+        <button
+          class="close"
+          @click="emit('close')"
+        >
+          ×
+        </button>
+      </div>
 
-          <button
-            v-if="canBack"
-            class="back"
-            @click="emit('back')"
-          >
-            ←
-          </button>
+      <!-- 投稿者情報 -->
+      <div class="header">
 
+        <img
+          v-if="localTweet.user?.icon_image_url"
+          :src="localTweet.user.icon_image_url"
+          class="tweet-avatar"
+          alt="プロフィール画像"
+          @click.stop="goToProfile(localTweet.user.id)"
+        />
 
-          <button
-            class="close"
-            @click="emit('close')"
-          >
-            ×
-          </button>
-
+        <div
+          v-else
+          class="tweet-avatar default-avatar"
+          @click.stop="goToProfile(localTweet.user.id)"
+        >
+          <UserRound :size="24" />
         </div>
 
+        <div class="header-info">
 
-        <div class="header">
-          <strong>
+          <strong
+            class="profile-name"
+            @click.stop="goToProfile(localTweet.user.id)"
+          >
             {{ localTweet.user.name }}
           </strong>
 
@@ -40,164 +57,172 @@
           <span class="tweet-time">
             · {{ formatDetailedTweetTime(localTweet.created_at) }}
           </span>
-        </div>
-
-
-        <div class="body">
-          {{ localTweet.body }}
-        </div>
-
-
-        <div class="actions">
-
-          <button
-            class="reply-btn"
-            @click="replyTweet"
-          >
-            <MessageCircle :size="18"/>
-            {{ localTweet.replies_count || 0 }}
-          </button>
-
-
-          <button
-            class="retweet-btn"
-            @click="toggleRetweet"
-          >
-            <Repeat2
-              :size="18"
-              :class="{
-                'retweeted-icon': localTweet.retweeted,
-                'rotate-retweet': rtAnim
-              }"
-            />
-
-            {{ localTweet.retweets_count || 0 }}
-
-          </button>
-
-
-          <button
-            class="like-btn"
-            @click="toggleLike"
-          >
-
-            <Heart
-              :size="18"
-              :fill="localTweet.liked ? 'red':'none'"
-              :class="{
-                'icon-pop': likeAnim
-              }"
-            />
-
-            {{ localTweet.likes_count || 0 }}
-
-          </button>
-
-          <button
-            v-if="currentUser && localTweet.user.id === currentUser.id"
-            class="delete-button"
-            @click.stop="deleteTweet"
-          >
-            <Trash2 :size="18" />
-          </button>
 
         </div>
 
+      </div>
 
+      <!-- 投稿本文 -->
+      <div class="body">
+        {{ localTweet.body }}
+      </div>
 
-        <div class="replies">
+      <!-- アクション -->
+      <div class="actions">
 
-          <h3>返信</h3>
+        <button
+          class="reply-btn"
+          @click="replyTweet"
+        >
+          <MessageCircle :size="18"/>
+          {{ localTweet.replies_count || 0 }}
+        </button>
 
+        <button
+          class="retweet-btn"
+          @click="toggleRetweet"
+        >
+          <Repeat2
+            :size="18"
+            :class="{
+              'retweeted-icon': localTweet.retweeted,
+              'rotate-retweet': rtAnim
+            }"
+          />
+
+          {{ localTweet.retweets_count || 0 }}
+        </button>
+
+        <button
+          class="like-btn"
+          @click="toggleLike"
+        >
+          <Heart
+            :size="18"
+            :fill="localTweet.liked ? 'red' : 'none'"
+            :class="{
+              'icon-pop': likeAnim
+            }"
+          />
+
+          {{ localTweet.likes_count || 0 }}
+        </button>
+
+        <button
+          v-if="currentUser && localTweet.user.id === currentUser.id"
+          class="delete-button"
+          @click.stop="deleteTweet"
+        >
+          <Trash2 :size="18" />
+        </button>
+
+      </div>
+
+      <!-- 返信一覧 -->
+      <div class="replies">
+
+        <h3>返信</h3>
+
+        <div
+          v-for="r in replies"
+          :key="r.id"
+          class="reply"
+        >
 
           <div
-            v-for="r in replies"
-            :key="r.id"
-            class="reply"
+            class="reply-content"
+            @click.stop="emit('openReply', r)"
           >
 
+            <!-- 返信者プロフィール -->
             <div
-              class="reply-content"
-              @click.stop="emit('openReply',r)"
+              class="reply-user-info"
+              @click.stop="goToProfile(r.user.id)"
             >
 
-              <strong>
-                {{ r.user.name }}
-              </strong>
+              <img
+                v-if="r.user?.icon_image_url"
+                :src="r.user.icon_image_url"
+                class="reply-avatar"
+                alt="プロフィール画像"
+              />
 
-              <span class="username">
-                @{{r.user.username}}
-              </span>
+              <div
+                v-else
+                class="reply-avatar default-avatar"
+              >
+                <UserRound :size="18" />
+              </div>
 
-              <span class="tweet-time">
-                · {{ formatTweetTime(r.created_at) }}
-              </span>
+              <div class="reply-user-text">
 
+                <strong>
+                  {{ r.user.name }}
+                </strong>
 
-              <p>
-                {{r.body}}
-              </p>
+                <span class="username">
+                  @{{ r.user.username }}
+                </span>
 
+                <span class="tweet-time">
+                  · {{ formatTweetTime(r.created_at) }}
+                </span>
+
+              </div>
 
             </div>
 
+            <p>
+              {{ r.body }}
+            </p>
 
+          </div>
 
-            <div class="reply-actions">
+          <!-- 返信アクション -->
+          <div class="reply-actions">
 
+            <button
+              @click.stop="openReplyForm(r)"
+            >
+              <MessageCircle :size="17"/>
+              {{ r.replies_count || 0 }}
+            </button>
 
-              <button
-                @click.stop="openReplyForm(r)"
-              >
-                <MessageCircle :size="17"/>
-                {{r.replies_count || 0}}
-              </button>
+            <button
+              @click.stop="toggleReplyRetweet(r)"
+            >
+              <Repeat2
+                :size="17"
+                :class="{
+                  'retweeted-icon': r.retweeted,
+                  'rotate-retweet': r.rtAnim
+                }"
+              />
 
+              {{ r.retweets_count || 0 }}
+            </button>
 
-              <button
-                @click.stop="toggleReplyRetweet(r)"
-              >
+            <button
+              @click.stop="toggleReplyLike(r)"
+            >
+              <Heart
+                :size="17"
+                :fill="r.liked ? 'red' : 'none'"
+                :class="{
+                  'icon-pop': r.likeAnim
+                }"
+              />
 
-                <Repeat2
-                  :size="17"
-                  :class="{
-                    'retweeted-icon':r.retweeted,
-                    'rotate-retweet':r.rtAnim
-                  }"
-                />
+              {{ r.likes_count || 0 }}
+            </button>
 
-                {{r.retweets_count || 0}}
-
-              </button>
-
-
-              <button
-                @click.stop="toggleReplyLike(r)"
-              >
-
-                <Heart
-                  :size="17"
-                  :fill="r.liked?'red':'none'"
-                  :class="{
-                    'icon-pop':r.likeAnim
-                  }"
-                />
-
-                {{r.likes_count || 0}}
-
-              </button>
-
-              <button
-                v-if="currentUser && localTweet.user.id === currentUser.id"
-                class="delete-button"
-                @click.stop="deleteReply(r)"
-              >
-                <Trash2 :size="17" />
-              </button>
-
-
-            </div>
-
+            <button
+              v-if="currentUser && localTweet.user.id === currentUser.id"
+              class="delete-button"
+              @click.stop="deleteReply(r)"
+            >
+              <Trash2 :size="17" />
+            </button>
 
           </div>
 
@@ -205,16 +230,16 @@
 
       </div>
 
+    </div>
 
-      <!-- ここを外に出す -->
-      <transition name="reply-modal">
+    <!-- 返信モーダル -->
+    <transition name="reply-modal">
 
       <div
         v-if="showReplyModal"
         class="reply-overlay"
-        @click.self="showReplyModal=false"
+        @click.self="showReplyModal = false"
       >
-
 
         <div
           class="reply-modal"
@@ -225,21 +250,18 @@
             返信
           </h3>
 
-
           <textarea
             v-model="replyText"
             placeholder="返信を入力"
           />
 
-
           <div class="reply-modal-actions">
 
             <button
-              @click="showReplyModal=false"
+              @click="showReplyModal = false"
             >
               キャンセル
             </button>
-
 
             <button
               @click="createReply"
@@ -247,41 +269,34 @@
               返信
             </button>
 
-
           </div>
-
 
         </div>
 
-
       </div>
 
-      </transition>
-      
-    </div>
-  
+    </transition>
+
+  </div>
 </template>
 
 <script setup>
 import { ref, watch, onMounted, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
 import api from '@/api/axios'
+
 import {
   Heart,
   MessageCircle,
   Repeat2,
-  Trash2
+  Trash2,
+  UserRound
 } from 'lucide-vue-next'
 
 const props = defineProps({
-  tweet:Object,
+  tweet: Object,
   canBack: Boolean
 })
-watch(
-  () => props.canBack,
-  (value) => {
-    console.log("canBack:", value)
-  }
-)
 
 const emit = defineEmits([
   'close',
@@ -291,15 +306,28 @@ const emit = defineEmits([
   'delete'
 ])
 
-const localTweet = ref({...props.tweet})
+const router = useRouter()
+
+const localTweet = ref({ ...props.tweet })
 const replies = ref([])
+
 const showReplyModal = ref(false)
-const replyText = ref("")
+const replyText = ref('')
 const replyTarget = ref(null)
+
 const currentUser = ref(null)
+
 const likeAnim = ref(false)
 const rtAnim = ref(false)
 
+// プロフィール画面へ移動
+const goToProfile = (userId) => {
+  if (!userId) return
+
+  router.push(`/users/${userId}`)
+}
+
+// 初期処理
 onMounted(async () => {
   await fetchReplies()
 
@@ -311,47 +339,40 @@ onMounted(async () => {
   }
 })
 
+// 表示する投稿が変更された場合
 watch(
-  ()=>props.tweet,
-  (newTweet)=>{
-    localTweet.value={...newTweet}
+  () => props.tweet,
+  (newTweet) => {
+    if (!newTweet) return
+
+    localTweet.value = { ...newTweet }
+
     fetchReplies()
   }
 )
 
 // 返信取得
-const fetchReplies = async()=>{
-
-  try{
-
+const fetchReplies = async () => {
+  try {
     const res = await api.get(
       `/tweets/${localTweet.value.id}`
     )
 
-    replies.value=res.data.replies || []
+    replies.value = res.data.replies || []
 
-  }catch(error){
-
-    console.error(error)
-
+  } catch (error) {
+    console.error('返信取得エラー:', error)
   }
-
 }
 
-// 親いいね
+// 親投稿いいね
 const toggleLike = async () => {
-
   const wasLiked = localTweet.value.liked
 
   try {
-
     const res = wasLiked
-      ? await api.delete(
-          `/tweets/${localTweet.value.id}/like`
-        )
-      : await api.post(
-          `/tweets/${localTweet.value.id}/like`
-        )
+      ? await api.delete(`/tweets/${localTweet.value.id}/like`)
+      : await api.post(`/tweets/${localTweet.value.id}/like`)
 
     localTweet.value = {
       ...localTweet.value,
@@ -359,7 +380,6 @@ const toggleLike = async () => {
       likes_count: res.data.likes_count
     }
 
-    // いいねアニメーション
     likeAnim.value = false
 
     await nextTick()
@@ -370,52 +390,34 @@ const toggleLike = async () => {
       likeAnim.value = false
     }, 250)
 
-    // 親へ現在のツイート状態を渡す
     emit('update', {
       ...localTweet.value
     })
 
   } catch (error) {
-
-    console.error(
-      'いいねの更新に失敗しました:',
-      error
-    )
-
+    console.error('いいねの更新に失敗しました:', error)
   }
 }
 
-// 親RT
+// 親投稿リポスト
 const toggleRetweet = async () => {
-
   const before = localTweet.value.retweeted
 
   try {
-
     if (before) {
-
-      await api.delete(
-        `/tweets/${localTweet.value.id}/retweet`
-      )
-
+      await api.delete(`/tweets/${localTweet.value.id}/retweet`)
     } else {
-
-      await api.post(
-        `/tweets/${localTweet.value.id}/retweet`
-      )
-
+      await api.post(`/tweets/${localTweet.value.id}/retweet`)
     }
 
     localTweet.value = {
       ...localTweet.value,
       retweeted: !before,
-      retweets_count:
-        before
-          ? localTweet.value.retweets_count - 1
-          : localTweet.value.retweets_count + 1
+      retweets_count: before
+        ? localTweet.value.retweets_count - 1
+        : localTweet.value.retweets_count + 1
     }
 
-    // RTアニメーション
     rtAnim.value = false
 
     await nextTick()
@@ -426,159 +428,132 @@ const toggleRetweet = async () => {
       rtAnim.value = false
     }, 400)
 
-    // 親へ現在のツイート状態を渡す
     emit('update', {
       ...localTweet.value
     })
 
   } catch (error) {
+    console.error('リポストの更新に失敗しました:', error)
+  }
+}
 
-    console.error(
-      'リツイートの更新に失敗しました:',
-      error
+// 親投稿への返信フォーム
+const replyTweet = () => {
+  replyTarget.value = null
+  replyText.value = ''
+  showReplyModal.value = true
+}
+
+// 返信作成
+const createReply = async () => {
+  if (!replyText.value.trim()) return
+
+  try {
+    const targetId = replyTarget.value
+      ? replyTarget.value.id
+      : localTweet.value.id
+
+    const res = await api.post(
+      `/tweets/${targetId}/reply`,
+      {
+        tweet: {
+          body: replyText.value
+        }
+      }
     )
 
-  }
-}
+    // 親投稿への返信なら一覧に追加
+    if (!replyTarget.value) {
+      replies.value.unshift(res.data)
 
-// 親ツイート返信
-// 親ツイート返信モーダル表示
-const replyTweet = ()=>{
-
-  replyTarget.value = null
-
-  replyText.value = ""
-
-  showReplyModal.value = true
-
-}
-
-const createReply = async()=>{
-
-  if(!replyText.value.trim()) return
-
-
-  const targetId = replyTarget.value
-    ? replyTarget.value.id
-    : localTweet.value.id
-
-  const res = await api.post(
-    `/tweets/${targetId}/reply`,
-    {
-      tweet:{
-        body: replyText.value
+      localTweet.value = {
+        ...localTweet.value,
+        replies_count: (localTweet.value.replies_count || 0) + 1
       }
-    }
-  )
 
-  // 親ツイートへの返信なら一覧に追加
-  if(!replyTarget.value){
-
-    replies.value.unshift(res.data)
-
-    localTweet.value = {
-      ...localTweet.value,
-      replies_count:
-        (localTweet.value.replies_count || 0) + 1
+      emit('update', localTweet.value)
     }
 
-    emit("update", localTweet.value)
+    replyText.value = ''
+    replyTarget.value = null
+    showReplyModal.value = false
 
+  } catch (error) {
+    console.error('返信の作成に失敗しました:', error)
   }
-
-  replyText.value = ""
-
-  replyTarget.value = null
-
-  showReplyModal.value = false
-
 }
 
-// リプライ返信フォーム開閉
+// 返信への返信フォーム
 const openReplyForm = (reply) => {
-
   replyTarget.value = reply
-
-  replyText.value = ""
+  replyText.value = ''
 
   nextTick(() => {
     showReplyModal.value = true
   })
-
 }
 
-// リプライいいね
-const toggleReplyLike = async(r)=>{
-
+// 返信へのいいね
+const toggleReplyLike = async (r) => {
   const before = r.liked
 
-  if(before){
-    await api.delete(`/tweets/${r.id}/like`)
-  }else{
-    await api.post(`/tweets/${r.id}/like`)
+  try {
+    if (before) {
+      await api.delete(`/tweets/${r.id}/like`)
+    } else {
+      await api.post(`/tweets/${r.id}/like`)
+    }
+
+    r.liked = !before
+    r.likes_count += before ? -1 : 1
+    r.likeAnim = true
+
+    setTimeout(() => {
+      r.likeAnim = false
+    }, 300)
+
+  } catch (error) {
+    console.error('返信へのいいねに失敗しました:', error)
   }
-
-  r.liked = !before
-  r.likes_count += before ? -1 : 1
-  r.likeAnim = true
-
-  setTimeout(()=>{
-    r.likeAnim = false
-  },300)
-
 }
 
-// リプライRT
+// 返信へのリポスト
 const toggleReplyRetweet = async (r) => {
-
   const before = r.retweeted
 
   try {
-
-    if(before){
-
-      await api.delete(
-        `/tweets/${r.id}/retweet`
-      )
-
-    }else{
-
-      await api.post(
-        `/tweets/${r.id}/retweet`
-      )
-
+    if (before) {
+      await api.delete(`/tweets/${r.id}/retweet`)
+    } else {
+      await api.post(`/tweets/${r.id}/retweet`)
     }
 
     r.retweeted = !before
     r.retweets_count += before ? -1 : 1
 
-    // アニメーション発火
     r.rtAnim = false
 
     await nextTick()
 
     r.rtAnim = true
 
-    setTimeout(()=>{
-
+    setTimeout(() => {
       r.rtAnim = false
+    }, 400)
 
-    },400)
-
-  } catch(e){
-
-    console.error(e)
-
+  } catch (error) {
+    console.error('返信のリポストに失敗しました:', error)
   }
-
 }
 
+// 投稿削除
 const deleteTweet = () => {
   if (!confirm('このツイートを削除しますか？')) return
 
   emit('delete', localTweet.value.id)
 }
 
+// 返信削除
 const deleteReply = async (reply) => {
   if (!confirm('この返信を削除しますか？')) return
 
@@ -604,6 +579,7 @@ const deleteReply = async (reply) => {
   }
 }
 
+// 返信時刻表示
 const formatTweetTime = (createdAt) => {
   if (!createdAt) return ''
 
@@ -611,6 +587,7 @@ const formatTweetTime = (createdAt) => {
   const now = new Date()
 
   const diff = now - created
+
   const seconds = Math.floor(diff / 1000)
   const minutes = Math.floor(seconds / 60)
   const hours = Math.floor(minutes / 60)
@@ -624,20 +601,22 @@ const formatTweetTime = (createdAt) => {
   return `${created.getMonth() + 1}月${created.getDate()}日`
 }
 
+// 詳細投稿時刻表示
 const formatDetailedTweetTime = (createdAt) => {
   if (!createdAt) return ''
 
   const date = new Date(createdAt)
+
   const year = date.getFullYear()
-  const month = date.getMonth() +1
+  const month = date.getMonth() + 1
   const day = date.getDate()
+
   const hours = String(date.getHours()).padStart(2, '0')
-  const minutes = String(date.getMonth()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
 
   return `${year}年${month}月${day}日 ${hours}:${minutes}`
 }
 </script>
-
 
 <style scoped>
 
@@ -807,22 +786,56 @@ const formatDetailedTweetTime = (createdAt) => {
 }
 
 /* =====================
-   ツイート情報
+   投稿者プロフィール
 ===================== */
 
 .header {
   display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 12px;
   margin-bottom: 15px;
   padding-right: 80px;
   color: var(--text-color);
 }
 
-.username {
-  color: var(--muted-text-color);
-  font-size: 14px;
+.tweet-avatar {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
 }
+
+.default-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-color);
+  color: var(--muted-text-color);
+  border: 1px solid var(--border-color);
+  box-sizing: border-box;
+}
+
+.header-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.profile-name {
+  cursor: pointer;
+}
+
+.profile-name:hover {
+  text-decoration: underline;
+}
+
+/* =====================
+   ツイート本文
+===================== */
 
 .body {
   margin-bottom: 20px;
@@ -830,6 +843,11 @@ const formatDetailedTweetTime = (createdAt) => {
   font-size: 16px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.username {
+  color: var(--muted-text-color);
+  font-size: 14px;
 }
 
 .tweet-time {
@@ -854,10 +872,7 @@ const formatDetailedTweetTime = (createdAt) => {
   display: flex;
   align-items: center;
   gap: 6px;
-
-  /* 通常時の文字・アイコンの色 */
   color: var(--text-color);
-
   transition: all 0.2s ease;
   padding: 6px 8px;
   border-radius: 8px;
@@ -935,6 +950,38 @@ const formatDetailedTweetTime = (createdAt) => {
 
 .reply-content p {
   color: var(--text-color);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 返信者プロフィール */
+
+.reply-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.reply-avatar {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.reply-user-text {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.reply-user-info strong:hover {
+  text-decoration: underline;
 }
 
 .reply-actions {
