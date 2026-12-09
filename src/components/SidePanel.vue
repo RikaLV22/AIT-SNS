@@ -3,10 +3,13 @@
     <aside class="side-panel">
 
         <!-- ロゴ -->
-        <h1 class="logo">
-            <span class="logo-main">AIT</span>
-            <span class="logo-sub">- COMMUNITY -</span>
-        </h1>
+        <div class="logo">
+            <img
+                src="/application_icon.png"
+                alt="AIT COMMUNITY"
+                class="logo-image"
+            />
+        </div>
 
         <!-- メニュー -->
         <nav class="menu">
@@ -248,33 +251,22 @@ onUnmounted(() => {
 ========================= */
 
 .logo {
-    font-family: 'Roboto Condensed', sans-serif;
+    width: 200%;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
     margin: 0 0 45px 0;
-    line-height: 0.85;
-    white-space: nowrap;
-
-    transform: scaleX(1.12);
-    transform-origin: left center;
-
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
-    transition: 0.25s ease;
+    overflow: visible;
 }
 
-.logo-main {
-    font-size: 46px;
-    font-weight: 300;
-    letter-spacing: -3px;
-    color: var(--text-color);
+.logo-image {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
 }
-
-.logo-sub {
-    margin-left: 8px;
-    font-size: 30px;
-    font-weight: 300;
-    letter-spacing: -1px;
-    color: var(--accent-color);
-}
-
 /* =========================
    メニュー
 ========================= */
@@ -430,9 +422,13 @@ onUnmounted(() => {
     }
 
     .logo {
-        transform: scale(0.82);
-        transform-origin: left center;
-        margin-bottom: 32px;
+    height: 50px;
+    margin-bottom: 60px;
+    }
+
+    .logo-image {
+        width: 60px;
+        height: 60px;
     }
 
     .menu {
@@ -471,15 +467,17 @@ onUnmounted(() => {
     }
 
     .logo {
-        width: 100%;
-        margin-bottom: 32px;
-        text-align: center;
-        transform: none;
+    width: 100%;
+    height: 22px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     }
 
-    .logo-main {
-        font-size: 30px;
-        letter-spacing: -2px;
+    .logo-image {
+        width: 45px;
+        height: 45px;
     }
 
     .logo-sub {

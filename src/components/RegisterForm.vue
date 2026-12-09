@@ -2,11 +2,11 @@
  <div class="register-container">  
 
   <h1 class="title">
-     Twitter Clone 
+     AIT-Community 
   </h1>
 
   <p class="sub-title">
-    カウントを作成して始めましょう
+    アカウントを作成して始めましょう
   </p>
 
    <div class="register-card">
