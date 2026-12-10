@@ -8,6 +8,14 @@ const password = ref('')
 
 const router = useRouter()
 
+// ホーム画面に埋め込まれているか判定
+defineProps({
+  embedded: {
+    type: Boolean,
+    default: false
+  }
+})
+
 // 新規登録画面へ移動
 const goRegister = () => {
   router.push('/register')
@@ -49,94 +57,133 @@ const login = async () => {
 </script>
 
 <template>
-  <div class="login-container">
+  <div
+    class="login-page"
+    :class="{ 'embedded-login': embedded }"
+  >
+    <div class="login-container">
 
-    <!-- ロゴ・キャッチコピー -->
-    <div class="brand-area">
-      <img
-        src="/application_icon.png"
-        alt="AIT COMMUNITY"
-        class="brand-icon"
+      <!-- ロゴ・キャッチコピー -->
+      <div class="brand-area">
+        <img
+          src="/application_icon.png"
+          alt="AIT COMMUNITY"
+          class="brand-icon"
+        />
+
+        <p class="brand-message">
+          いま何が起こっているかチェック
+        </p>
+      </div>
+
+      <!-- ログイン見出し -->
+      <p class="login-message">
+        AIT Communityにログイン
+      </p>
+
+      <!-- メールアドレス -->
+      <input
+        v-model="email"
+        type="email"
+        placeholder="メールアドレス（愛知工業大学のメールアドレス）"
       />
 
-      <p class="brand-message">
-        いま何が起こっているかチェック
+      <!-- パスワード -->
+      <input
+        v-model="password"
+        type="password"
+        placeholder="パスワード"
+        @keyup.enter="login"
+      />
+
+      <!-- ログインボタン -->
+      <button @click="login">
+        ログイン
+      </button>
+
+      <!-- 新規登録 -->
+      <p class="register-link">
+        アカウントをお持ちでないですか？
+        <span @click="goRegister">
+          新規登録
+        </span>
       </p>
+
     </div>
-
-    <h1>ログイン</h1>
-
-    <!-- メールアドレス -->
-    <input
-      v-model="email"
-      type="email"
-      placeholder="メールアドレス（愛知工業大学のメールアドレス）"
-    />
-
-    <!-- パスワード -->
-    <input
-      v-model="password"
-      type="password"
-      placeholder="パスワード"
-      @keyup.enter="login"
-    />
-
-    <!-- ログインボタン -->
-    <button @click="login">
-      ログイン
-    </button>
-
-    <!-- 新規登録 -->
-    <p class="register-link">
-      アカウントをお持ちでないですか？
-      <span @click="goRegister">
-        新規登録
-      </span>
-    </p>
-
   </div>
 </template>
 
 <style scoped>
+
+/* ログイン画面全体 */
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 30px 20px;
+  background-color: #ffffff !important;
+  color-scheme: light;
+}
+
+/* ホーム画面に埋め込む場合 */
+.login-page.embedded-login {
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+}
+
+/* ログインフォーム */
 .login-container {
   width: 100%;
   max-width: 460px;
-  margin: 0 auto;
+  margin: 0;
+  padding: 40px 30px;
+  box-sizing: border-box;
   text-align: center;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 24px;
+  background-color: #ffffff !important;
 }
 
 /* ロゴ・キャッチコピー */
 .brand-area {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transform: translateY(20px);
   margin-bottom: 35px;
 }
 
 .brand-icon {
-  width: 90px;
-  height: 90px;
+  width: 55px;
+  height: 55px;
   object-fit: contain;
   display: block;
-  margin-bottom: 12px;
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .brand-message {
   margin: 0;
-  color: var(--muted-text-color);
+  color: #1f2937;
   font-size: 17px;
   font-weight: 600;
   letter-spacing: 1px;
 }
 
 /* ログイン見出し */
-.login-container h1 {
-  margin-bottom: 24px;
-  color: var(--text-color);
-  font-size: 30px;
-  font-weight: 800;
+.login-message {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
   letter-spacing: 2px;
-  text-shadow: none;
+  text-align: center;
+  margin: 0 0 30px;
 }
 
 /* 入力欄 */
@@ -165,27 +212,13 @@ input::placeholder {
   font-size: 14px;
 }
 
-/* マウスを合わせたとき */
-input:hover {
-  border-color: #3b82f6;
-  box-shadow:
-    0 0 8px rgba(59, 130, 246, 0.7),
-    0 0 20px rgba(59, 130, 246, 0.6),
-    0 0 35px rgba(59, 130, 246, 0.4),
-    0 0 50px rgba(59, 130, 246, 0.25);
-}
-
-/* クリックして入力するとき */
+/* マウスを合わせたとき・入力中 */
+input:hover,
 input:focus {
   outline: none;
-  background: white;
-  border: 2px solid #2563eb;
-  box-shadow:
-    0 0 8px rgba(37, 99, 235, 0.9),
-    0 0 20px rgba(37, 99, 235, 0.8),
-    0 0 40px rgba(37, 99, 235, 0.65),
-    0 0 60px rgba(37, 99, 235, 0.4),
-    0 0 80px rgba(37, 99, 235, 0.2);
+  background: #ffffff;
+  border: 1px solid #3b82f6;
+  box-shadow: 0 0 4px rgba(59, 130, 246, 0.2);
 }
 
 /* ログインボタン */
@@ -195,81 +228,67 @@ button {
   height: 60px;
   display: block;
   margin: 16px auto 0;
-  border: 1px solid rgba(255,255,255,0.25);
+  border: none;
   border-radius: 999px;
-  background: linear-gradient(
-    135deg,
-    #38bdf8,
-    #3b82f6,
-    #6366f1
-  );
+  background: #1877F2;
   color: white;
   font-size: 21px;
   font-weight: 800;
   letter-spacing: 2px;
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow:
-    0 8px 24px rgba(59,130,246,0.35),
-    inset 0 1px 1px rgba(255,255,255,0.3);
+  transition: background 0.2s ease;
+  box-shadow: none;
 }
 
 /* ホバー */
 button:hover {
-  transform: translateY(-3px);
-  background: linear-gradient(
-    135deg,
-    #0ea5e9,
-    #2563eb,
-    #4f46e5
-  );
-  box-shadow:
-    0 12px 30px rgba(59,130,246,0.5),
-    inset 0 1px 1px rgba(255,255,255,0.3);
+  background: #0056B3;
 }
 
 /* クリック */
 button:active {
   transform: translateY(0) scale(0.97);
-  box-shadow:
-    0 3px 10px rgba(59,130,246,0.3);
+  box-shadow: 0 3px 10px rgba(59,130,246,0.3);
 }
 
 /* 新規登録リンク */
 .register-link {
   margin-top: 22px;
   text-align: center;
-  color: var(--muted-text-color);
+  color: #1f2937;
   font-size: 15px;
 }
 
 .register-link span {
   margin-left: 5px;
-  color: #38bdf8;
-  font-weight: 700;
+  color: var(--muted-text-color);
+  font-weight: 500;
   cursor: pointer;
 }
 
 .register-link span:hover {
   text-decoration: underline;
+  color: #374151;
 }
 
 /* スマートフォン */
 @media (max-width: 600px) {
+
   .login-container {
     max-width: 100%;
   }
 
   .brand-icon {
-    width: 72px;
-    height: 72px;
+    width: 42px;
+    height: 42px;
   }
 
   .brand-message {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .brand-area {
+    gap: 10px;
     margin-bottom: 28px;
   }
 
@@ -292,12 +311,13 @@ button:active {
     font-size: 19px;
   }
 
-  .login-container h1 {
-    font-size: 26px;
+  .login-message {
+    font-size: 18px;
   }
 
   .register-link {
     font-size: 13px;
   }
 }
+
 </style>
