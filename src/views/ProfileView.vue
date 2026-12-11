@@ -127,6 +127,7 @@
             <!-- 投稿一覧 -->
             <section class="posts">
 
+                <!-- ポスト -->
                 <div v-if="activeTab === 'posts'">
                     <TweetCard
                         v-for="tweet in tweets"
@@ -145,6 +146,48 @@
                     >
                         <h2>まだポストがありません</h2>
                         <p>ポストをするとここに表示されます</p>
+                    </div>
+                </div>
+
+                <!-- 返信一覧 -->
+                <div v-if="activeTab === 'replies'">
+                    <TweetCard
+                        v-for="tweet in replies"
+                        :key="tweet.id"
+                        :tweet="tweet"
+                        @open="openTweet"
+                        @update="updateTweet"
+                        @reply="openReply"
+                        @retweet="handleRetweet"
+                    />
+
+                    <div
+                        v-if="replies.length === 0"
+                        class="empty-post"
+                    >
+                        <h2>まだ返信がありません</h2>
+                        <p>返信をするとここに表示されます</p>
+                    </div>
+                </div>
+
+                <!-- リポスト一覧 -->
+                <div v-if="activeTab === 'retweets'">
+                    <TweetCard
+                        v-for="tweet in retweetedTweets"
+                        :key="tweet.id"
+                        :tweet="tweet"
+                        @open="openTweet"
+                        @update="updateTweet"
+                        @reply="openReply"
+                        @retweet="handleRetweet"
+                    />
+
+                    <div
+                        v-if="retweetedTweets.length === 0"
+                        class="empty-post"
+                    >
+                        <h2>まだリポストがありません</h2>
+                        <p>リポストした投稿がここに表示されます</p>
                     </div>
                 </div>
 
@@ -371,13 +414,28 @@
         </div>
     </div>
 
+    <!-- ツイート詳細モーダル -->
+    <TweetModal
+        v-if="showTweetModal && selectedTweet"
+        :tweet="selectedTweet"
+        :canBack="tweetHistory.length > 0"
+        @close="closeTweetModal"
+        @update="updateTweet"
+        @delete="deleteTweet"
+        @openReply="openReplyTweet"
+        @back="backTweetModal"
+    />
+
 </template>
 
 <script setup>
 import { ref, onMounted } from "vue"
 import { useRouter } from "vue-router"
+
 import SidePanel from "@/components/SidePanel.vue"
 import TweetCard from "@/components/TweetCard.vue"
+import TweetModal from "@/components/TweetModal.vue"
+
 import api from "@/api/axios"
 
 const router = useRouter()
@@ -386,8 +444,11 @@ const goTimeline = () => {
     router.push("/timeline")
 }
 
+// 投稿一覧
 const tweets = ref([])
 const likedTweets = ref([])
+const replies = ref([])
+const retweetedTweets = ref([])
 
 const activeTab = ref("posts")
 const showEditModal = ref(false)
@@ -398,6 +459,11 @@ const isFollowing = ref(false)
 const showFollowModal = ref(false)
 const followModalType = ref("")
 const followUsers = ref([])
+
+// ツイート詳細モーダル
+const showTweetModal = ref(false)
+const selectedTweet = ref(null)
+const tweetHistory = ref([])
 
 // アイコン画像
 const iconInput = ref(null)
@@ -428,12 +494,12 @@ const closeImagePreview = () => {
     previewImageType.value = ""
 }
 
-// アイコン画像を選択（編集モーダル専用）
+// アイコン画像を選択
 const selectIconImage = () => {
     iconInput.value?.click()
 }
 
-// ヘッダー画像を選択（編集モーダル専用）
+// ヘッダー画像を選択
 const selectHeaderImage = () => {
     headerInput.value?.click()
 }
@@ -578,21 +644,153 @@ const fetchLikedTweets = async () => {
     }
 }
 
+// 返信一覧を取得
+const fetchReplies = async () => {
+    try {
+        const res = await api.get(
+            `/users/${user.value.id}/replies`
+        )
+
+        replies.value = res.data
+
+    } catch (error) {
+        console.error("返信取得エラー:", error)
+    }
+}
+
+// リポスト一覧を取得
+const fetchRetweets = async () => {
+    try {
+        const res = await api.get(
+            `/users/${user.value.id}/retweets`
+        )
+
+        retweetedTweets.value = res.data
+
+    } catch (error) {
+        console.error("リポスト取得エラー:", error)
+    }
+}
+
 // 初期読み込み
 onMounted(async () => {
     await fetchUser()
+
+    if (!user.value.id) return
+
     await fetchTweets()
     await fetchLikedTweets()
+    await fetchReplies()
+    await fetchRetweets()
 })
+
+/* =========================
+   ツイート詳細モーダル
+========================= */
 
 // 投稿を開く
 const openTweet = (tweet) => {
-    console.log("ツイートを開く:", tweet)
+    if (!tweet) return
+
+    tweetHistory.value = []
+    selectedTweet.value = { ...tweet }
+    showTweetModal.value = true
 }
+
+// モーダルを閉じる
+const closeTweetModal = () => {
+    showTweetModal.value = false
+    selectedTweet.value = null
+    tweetHistory.value = []
+}
+
+// 返信の詳細を開く
+const openReplyTweet = (reply) => {
+    if (!reply) return
+
+    if (selectedTweet.value) {
+        tweetHistory.value.push(selectedTweet.value)
+    }
+
+    selectedTweet.value = { ...reply }
+}
+
+// 前の投稿に戻る
+const backTweetModal = () => {
+    const previousTweet = tweetHistory.value.pop()
+
+    if (previousTweet) {
+        selectedTweet.value = previousTweet
+    }
+}
+
+/* =========================
+   投稿情報の同期
+========================= */
 
 // 投稿更新
 const updateTweet = (updatedTweet) => {
-    tweets.value = tweets.value.map(tweet => {
+    if (!updatedTweet?.id) return
+
+    // 既存の一覧内にある投稿を更新
+    const updateList = (list) => {
+        return list.map(tweet => {
+            if (tweet.id === updatedTweet.id) {
+                return {
+                    ...tweet,
+                    ...updatedTweet
+                }
+            }
+
+            return tweet
+        })
+    }
+
+    tweets.value = updateList(tweets.value)
+    replies.value = updateList(replies.value)
+    likedTweets.value = updateList(likedTweets.value)
+    retweetedTweets.value = updateList(retweetedTweets.value)
+
+    // いいね一覧への追加・削除
+    if (updatedTweet.liked === true) {
+        const exists = likedTweets.value.some(
+            tweet => tweet.id === updatedTweet.id
+        )
+
+        if (!exists) {
+            likedTweets.value.unshift({ ...updatedTweet })
+        }
+    } else if (updatedTweet.liked === false) {
+        likedTweets.value = likedTweets.value.filter(
+            tweet => tweet.id !== updatedTweet.id
+        )
+    }
+
+    // リポスト一覧への追加・削除
+    if (updatedTweet.retweeted === true) {
+        const exists = retweetedTweets.value.some(
+            tweet => tweet.id === updatedTweet.id
+        )
+
+        if (!exists) {
+            retweetedTweets.value.unshift({ ...updatedTweet })
+        }
+    } else if (updatedTweet.retweeted === false) {
+        retweetedTweets.value = retweetedTweets.value.filter(
+            tweet => tweet.id !== updatedTweet.id
+        )
+    }
+
+    // モーダル内の投稿情報も更新
+    if (selectedTweet.value?.id === updatedTweet.id) {
+        selectedTweet.value = {
+            ...selectedTweet.value,
+            ...updatedTweet
+        }
+    }
+
+    // モーダルの履歴内にある投稿情報も更新
+    tweetHistory.value = tweetHistory.value.map(tweet => {
         if (tweet.id === updatedTweet.id) {
             return {
                 ...tweet,
@@ -605,10 +803,43 @@ const updateTweet = (updatedTweet) => {
 }
 
 // 投稿削除
-const deleteTweet = (id) => {
-    tweets.value = tweets.value.filter(tweet => {
-        return tweet.id !== id
-    })
+const deleteTweet = async (id) => {
+    if (!id) return
+
+    try {
+        // Rails側の投稿を削除
+        await api.delete(`/tweets/${id}`)
+
+        // すべての一覧から削除
+        tweets.value = tweets.value.filter(
+            tweet => tweet.id !== id
+        )
+
+        replies.value = replies.value.filter(
+            tweet => tweet.id !== id
+        )
+
+        likedTweets.value = likedTweets.value.filter(
+            tweet => tweet.id !== id
+        )
+
+        retweetedTweets.value = retweetedTweets.value.filter(
+            tweet => tweet.id !== id
+        )
+
+        // モーダルの履歴からも削除
+        tweetHistory.value = tweetHistory.value.filter(
+            tweet => tweet.id !== id
+        )
+
+        closeTweetModal()
+
+        alert("投稿を削除しました")
+
+    } catch (error) {
+        console.error("投稿削除エラー:", error)
+        alert("投稿の削除に失敗しました")
+    }
 }
 
 // 返信
@@ -621,7 +852,10 @@ const handleRetweet = (tweet) => {
     console.log("リポスト:", tweet)
 }
 
-// プロフィール更新
+/* =========================
+   プロフィール更新
+========================= */
+
 const updateProfile = async () => {
     try {
         const formData = new FormData()

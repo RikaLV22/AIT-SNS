@@ -1,4 +1,3 @@
-
 <template>
   <div class="profile-page">
     <SidePanel />
@@ -266,6 +265,18 @@
     </div>
   </div>
 
+  <!-- ポスト詳細モーダル -->
+  <TweetModal
+    v-if="selectedTweet"
+    :tweet="selectedTweet"
+    :can-back="tweetHistory.length > 0"
+    @close="closeTweetModal"
+    @update="updateTweet"
+    @open-reply="openReplyTweet"
+    @back="backTweetModal"
+    @delete="deleteTweet"
+  />
+
 </template>
 
 <script setup>
@@ -274,6 +285,7 @@ import { useRoute, useRouter } from "vue-router"
 
 import SidePanel from "@/components/SidePanel.vue"
 import TweetCard from "@/components/TweetCard.vue"
+import TweetModal from "@/components/TweetModal.vue"
 import api from "@/api/axios"
 
 const route = useRoute()
@@ -320,6 +332,17 @@ const showImagePreview = ref(false)
 const previewImageUrl = ref("")
 const previewImageType = ref("")
 
+// ポスト詳細モーダル
+const selectedTweet = ref(null)
+
+// 詳細表示の履歴
+const tweetHistory = ref([])
+
+
+// =========================
+// 画像プレビュー
+// =========================
+
 // 画像プレビューを開く
 const openImagePreview = (imageUrl, type) => {
   if (!imageUrl) return
@@ -336,10 +359,20 @@ const closeImagePreview = () => {
   previewImageType.value = ""
 }
 
+
+// =========================
+// 画面遷移
+// =========================
+
 // タイムラインへ戻る
 const goTimeline = () => {
   router.push("/timeline")
 }
+
+
+// =========================
+// ユーザー情報取得
+// =========================
 
 // ログインユーザー取得
 const fetchCurrentUser = async () => {
@@ -349,11 +382,6 @@ const fetchCurrentUser = async () => {
   } catch (error) {
     console.error("ログインユーザー取得エラー:", error)
   }
-}
-
-// ポスト詳細へ移動
-const openTweet = (tweet) => {
-  router.push(`/tweets/${tweet.id}`)
 }
 
 // ユーザー情報取得
@@ -383,6 +411,11 @@ const fetchUser = async () => {
     )
   }
 }
+
+
+// =========================
+// ポスト取得
+// =========================
 
 // ユーザーのポスト取得
 const fetchTweets = async () => {
@@ -429,6 +462,156 @@ const fetchLikedTweets = async () => {
     console.error("いいね取得エラー:", error)
   }
 }
+
+
+// =========================
+// ポスト詳細モーダル
+// =========================
+
+// ポストをクリックしたとき
+const openTweet = (tweet) => {
+  if (!tweet) return
+
+  // 新しいポストを開くときは履歴をリセット
+  tweetHistory.value = []
+
+  // 詳細モーダルを開く
+  selectedTweet.value = { ...tweet }
+}
+
+// モーダルを閉じる
+const closeTweetModal = () => {
+  selectedTweet.value = null
+  tweetHistory.value = []
+}
+
+// 返信ポストを開く
+const openReplyTweet = (reply) => {
+  if (!reply) return
+
+  // 現在表示しているポストを履歴に保存
+  if (selectedTweet.value) {
+    tweetHistory.value.push(selectedTweet.value)
+  }
+
+  // 返信ポストを詳細表示
+  selectedTweet.value = { ...reply }
+}
+
+// ひとつ前のポストに戻る
+const backTweetModal = () => {
+  if (tweetHistory.value.length === 0) return
+
+  selectedTweet.value = tweetHistory.value.pop()
+}
+
+
+// =========================
+// ポストの更新
+// =========================
+
+// 各ポスト一覧の内容を更新
+const updateTweet = (updatedTweet) => {
+  if (!updatedTweet?.id) return
+
+  const updateList = (list) => {
+    list.value = list.value.map(tweet => {
+      if (tweet.id === updatedTweet.id) {
+        return {
+          ...tweet,
+          ...updatedTweet
+        }
+      }
+
+      return tweet
+    })
+  }
+
+  // 各一覧のポスト情報を更新
+  updateList(tweets)
+  updateList(likedTweets)
+
+  // いいね一覧への追加・削除
+  if (typeof updatedTweet.liked === "boolean") {
+
+    if (updatedTweet.liked) {
+      const exists = likedTweets.value.some(
+        tweet => tweet.id === updatedTweet.id
+      )
+
+      if (!exists) {
+        likedTweets.value.unshift({ ...updatedTweet })
+      }
+
+    } else {
+      likedTweets.value = likedTweets.value.filter(
+        tweet => tweet.id !== updatedTweet.id
+      )
+    }
+  }
+
+  // 詳細モーダルで表示しているポストも更新
+  if (selectedTweet.value?.id === updatedTweet.id) {
+    selectedTweet.value = {
+      ...selectedTweet.value,
+      ...updatedTweet
+    }
+  }
+
+  // 履歴内のポストも更新
+  tweetHistory.value = tweetHistory.value.map(tweet => {
+    if (tweet.id === updatedTweet.id) {
+      return {
+        ...tweet,
+        ...updatedTweet
+      }
+    }
+
+    return tweet
+  })
+}
+
+
+// =========================
+// ポスト削除
+// =========================
+
+const deleteTweet = async (id) => {
+  try {
+    // Railsに削除リクエスト
+    await api.delete(`/tweets/${id}`)
+
+    // 各一覧から削除
+    tweets.value = tweets.value.filter(
+      tweet => tweet.id !== id
+    )
+
+    likedTweets.value = likedTweets.value.filter(
+      tweet => tweet.id !== id
+    )
+
+    // 履歴からも削除
+    tweetHistory.value = tweetHistory.value.filter(
+      tweet => tweet.id !== id
+    )
+
+    // 詳細モーダルを閉じる
+    closeTweetModal()
+
+  } catch (error) {
+    console.error("ポスト削除エラー:", error)
+
+    alert(
+      error.response?.data?.error ||
+      "ポストの削除に失敗しました"
+    )
+  }
+}
+
+
+// =========================
+// フォロー処理
+// =========================
 
 // フォロー・フォロー解除・申請取り消し
 const toggleFollow = async () => {
@@ -482,6 +665,11 @@ const toggleFollow = async () => {
   }
 }
 
+
+// =========================
+// フォロー一覧
+// =========================
+
 // フォロー中一覧
 const openFollowing = async () => {
   try {
@@ -529,7 +717,11 @@ const closeFollowModal = () => {
   showFollowModal.value = false
 }
 
+
+// =========================
 // 初期処理
+// =========================
+
 onMounted(async () => {
   await fetchCurrentUser()
   await fetchUser()
@@ -541,7 +733,6 @@ onMounted(async () => {
   }
 })
 </script>
-
 <style scoped>
 
 /* =========================
@@ -1225,5 +1416,4 @@ onMounted(async () => {
         right: 0;
     }
 }
-
 </style>
