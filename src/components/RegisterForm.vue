@@ -2,14 +2,14 @@
 <template>
   <div class="register-container">
 
-   <!-- ヘッダー -->
-   <div class="brand-area">
-   <img
-      src="/application_icon.png"
-      alt="AIT COMMUNITY"
-      class="brand-icon"
-   />
-   </div>
+    <!-- ヘッダー -->
+    <div class="brand-area">
+      <img
+        src="/application_icon.png"
+        alt="AIT COMMUNITY"
+        class="brand-icon"
+      />
+    </div>
 
     <!-- 見出し -->
     <div class="heading-area">
@@ -29,7 +29,8 @@
           v-model="email"
           type="email"
           placeholder="大学のメールアドレス"
-        >
+          required
+        />
         <p class="help-text">
           大学のメールアドレスを入力してください。
         </p>
@@ -42,7 +43,8 @@
           v-model="password"
           type="password"
           placeholder="パスワード"
-        >
+          required
+        />
       </div>
 
       <!-- パスワード確認 -->
@@ -52,7 +54,8 @@
           v-model="password_confirmation"
           type="password"
           placeholder="パスワードを再入力"
-        >
+          required
+        />
       </div>
 
       <!-- 誕生日 -->
@@ -102,7 +105,8 @@
           v-model="name"
           type="text"
           placeholder="氏名"
-        >
+          required
+        />
       </div>
 
       <!-- ユーザー名 -->
@@ -112,24 +116,37 @@
           v-model="username"
           type="text"
           placeholder="ユーザー名"
-        >
+          required
+        />
       </div>
 
-      <!-- 学年 -->
+      <!-- 入学年度 -->
       <div class="form-group">
-        <label>学年</label>
-        <select v-model="grade" required>
-          <option value="" disabled>学年を選択</option>
-          <option value="1">1年</option>
-          <option value="2">2年</option>
-          <option value="3">3年</option>
-          <option value="4">4年</option>
+        <label>入学年度</label>
+
+        <select v-model="enrollmentYear" required>
+          <option value="" disabled>入学年度を選択</option>
+
+          <option
+            v-for="year in enrollmentYears"
+            :key="year"
+            :value="String(year)"
+          >
+            {{ year }}年入学
+          </option>
         </select>
+
+        <p class="help-text">
+          大学に入学した年度を選択してください。
+        </p>
       </div>
 
       <!-- 登録ボタン -->
-      <button @click="register">
-        登録する
+      <button
+        @click="register"
+        :disabled="isSubmitting"
+      >
+        {{ isSubmitting ? "登録中..." : "登録する" }}
       </button>
 
     </div>
@@ -144,23 +161,29 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue"
+import { ref, computed, watch } from "vue"
 import { useRouter } from "vue-router"
 import api from "@/api/axios.js"
 
+const router = useRouter()
+
+// ユーザー情報
 const name = ref("")
 const username = ref("")
 const email = ref("")
 const password = ref("")
 const password_confirmation = ref("")
-const grade = ref("")
+
+// 入学年度
+const enrollmentYear = ref("")
+
+// 登録処理中かどうか
+const isSubmitting = ref(false)
 
 // 誕生日
 const birthYear = ref("")
 const birthMonth = ref("")
 const birthDay = ref("")
-
-const router = useRouter()
 
 // 年の選択肢（今年から100年前まで）
 const currentYear = new Date().getFullYear()
@@ -168,6 +191,18 @@ const currentYear = new Date().getFullYear()
 const years = Array.from(
   { length: 101 },
   (_, i) => currentYear - i
+)
+
+// 現在の大学年度（4月始まり）
+const currentAcademicYear =
+  new Date().getMonth() + 1 >= 4
+    ? new Date().getFullYear()
+    : new Date().getFullYear() - 1
+
+// 入学年度の選択肢（2000年度〜現在）
+const enrollmentYears = Array.from(
+  { length: currentAcademicYear - 2000 + 1 },
+  (_, i) => currentAcademicYear - i
 )
 
 // 月の日数を計算
@@ -184,8 +219,6 @@ const days = computed(() => {
 })
 
 // 月や年を変更したとき、存在しない日付をリセット
-import { watch } from "vue"
-
 watch([birthYear, birthMonth], () => {
   if (Number(birthDay.value) > days.value) {
     birthDay.value = ""
@@ -194,15 +227,41 @@ watch([birthYear, birthMonth], () => {
 
 // 新規登録処理
 const register = async () => {
+  // 連続送信を防止
+  if (isSubmitting.value) return
+
+  // 入力チェック
+  if (
+    !name.value ||
+    !username.value ||
+    !email.value ||
+    !password.value ||
+    !password_confirmation.value ||
+    !birthYear.value ||
+    !birthMonth.value ||
+    !birthDay.value ||
+    !enrollmentYear.value
+  ) {
+    alert("すべての項目を入力してください。")
+    return
+  }
+
+  // パスワード確認
+  if (password.value !== password_confirmation.value) {
+    alert("パスワードが一致しません。")
+    return
+  }
+
+  isSubmitting.value = true
+
   try {
     // 誕生日をYYYY-MM-DD形式にする
     const birthday =
-      birthYear.value && birthMonth.value && birthDay.value
-        ? `${birthYear.value}-${birthMonth.value.padStart(2, "0")}-${birthDay.value.padStart(2, "0")}`
-        : ""
+      `${birthYear.value}-${birthMonth.value.padStart(2, "0")}-${birthDay.value.padStart(2, "0")}`
 
+    // Railsへユーザー情報を送信
     const response = await api.post(
-      "http://localhost:3000/users",
+      "/users",
       {
         user: {
           name: name.value,
@@ -210,14 +269,15 @@ const register = async () => {
           email: email.value,
           password: password.value,
           password_confirmation: password_confirmation.value,
-          grade: grade.value,
-          birthday: birthday,
+          enrollment_year: Number(enrollmentYear.value),
+          birthday: birthday
         }
       }
     )
 
     alert(response.data.message)
 
+    // ログイン画面へ移動
     router.push("/login")
 
   } catch (error) {
@@ -226,12 +286,17 @@ const register = async () => {
         alert(error.response.data.errors.join("\n"))
       } else if (error.response.data.error) {
         alert(error.response.data.error)
+      } else {
+        alert("登録に失敗しました。入力内容を確認してください。")
       }
     } else {
       alert("サーバーに接続できませんでした。")
     }
 
     console.error(error)
+
+  } finally {
+    isSubmitting.value = false
   }
 }
 
@@ -240,7 +305,6 @@ const goLogin = () => {
   router.push("/login")
 }
 </script>
-
 
 <style scoped>
 
@@ -285,14 +349,6 @@ const goLogin = () => {
   height: 45px;
   object-fit: contain;
   display: block;
-}
-
-.brand-message {
-  margin: 0;
-  color: #1877F2;
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
 }
 
 /* 見出し */
@@ -395,7 +451,7 @@ select:focus {
   color: #262626;
 }
 
-/* 学年 */
+/* 選択欄 */
 .form-group > select {
   cursor: pointer;
 }
@@ -420,12 +476,17 @@ button {
   transition: background 0.2s;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   background: #0056B3;
 }
 
-button:active {
+button:active:not(:disabled) {
   transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* ログインリンク */
@@ -464,7 +525,7 @@ select option {
   background: #ffffff;
 }
 
-/* ホバー・入力中（ログイン画面と同じ効果） */
+/* ホバー・入力中 */
 input:hover,
 input:focus,
 select:hover,
@@ -479,10 +540,6 @@ select:focus {
 @media (max-width: 600px) {
   .register-container {
     padding: 30px 20px 45px;
-  }
-
-  .brand-message {
-    font-size: 21px;
   }
 
   .title {
@@ -522,4 +579,3 @@ select:focus {
 }
 
 </style>
-

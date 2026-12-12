@@ -26,6 +26,42 @@
     <!-- 中央タイムライン -->
     <div ref="timelineContaier" class="timeline-container">
 
+      <!-- 学年フィルター -->
+      <div class="grade-filter">
+
+        <span class="grade-filter-label">
+          表示する投稿
+        </span>
+
+        <select
+          v-model="selectedGrade"
+          class="grade-select"
+          @change="fetchTweets"
+        >
+          <option value="all">
+            すべて
+          </option>
+
+          <option value="1">
+            1年生
+          </option>
+
+          <option value="2">
+            2年生
+          </option>
+
+          <option value="3">
+            3年生
+          </option>
+
+          <option value="4">
+            4年生
+          </option>
+        </select>
+
+      </div>
+
+      <!-- ツイートカード -->
       <TweetCard
         v-for="item in timelineItems"
         :key="item.timeline_id"
@@ -107,6 +143,9 @@ const hasNewTweets = ref(false)
 
 const timelineContaier = ref(null)
 
+// 学年フィルター
+const selectedGrade = ref('all')
+
 let timelineSubscription = null
 
 // 通知関連
@@ -120,6 +159,23 @@ let notificationTimer = null
 
 
 // ==============================
+// 学年フィルター用パラメータ
+// ==============================
+
+const getTimelineParams = () => {
+
+  if (selectedGrade.value === 'all') {
+    return {}
+  }
+
+  return {
+    grade: selectedGrade.value
+  }
+
+}
+
+
+// ==============================
 // 新着ツイート取得
 // ==============================
 
@@ -127,7 +183,12 @@ const loadNewTweets = async () => {
 
   try {
 
-    const res = await api.get('/tweets')
+    const res = await api.get(
+      '/tweets',
+      {
+        params: getTimelineParams()
+      }
+    )
 
     tweets.value = res.data
 
@@ -190,11 +251,19 @@ const fetchTweets = async () => {
 
   try {
 
-    const res = await api.get('/tweets')
+    const res = await api.get(
+      '/tweets',
+      {
+        params: getTimelineParams()
+      }
+    )
 
     console.log('タイムライン:', res.data)
 
     tweets.value = res.data
+
+    // フィルター変更後は新着通知を解除
+    hasNewTweets.value = false
 
   } catch (error) {
 
@@ -536,7 +605,6 @@ const deleteTweet = async (id) => {
     background 0.3s ease,
     border-color 0.3s ease;
 
-  /* スクロールバーを非表示 */
   scrollbar-width: none;
 
   -ms-overflow-style: none;
@@ -549,6 +617,100 @@ const deleteTweet = async (id) => {
 .timeline-container::-webkit-scrollbar {
 
   display: none;
+
+}
+
+
+/* ==============================
+   学年フィルター
+============================== */
+
+.grade-filter {
+
+  position: sticky;
+
+  top: 0;
+
+  z-index: 100;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  padding: 15px 20px;
+
+  background: var(--panel-bg);
+
+  border-bottom: 1px solid var(--border-color);
+
+  backdrop-filter: blur(18px);
+
+  box-sizing: border-box;
+
+}
+
+
+.grade-filter-label {
+
+  font-size: 14px;
+
+  font-weight: bold;
+
+  color: var(--text-color);
+
+}
+
+
+.grade-select {
+
+  min-width: 125px;
+
+  padding: 9px 30px 9px 12px;
+
+  border: 1px solid var(--border-color);
+
+  border-radius: 10px;
+
+  background: var(--bg-color);
+
+  color: var(--text-color);
+
+  font-size: 14px;
+
+  cursor: pointer;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+
+}
+
+
+.grade-select:hover {
+
+  border-color: var(--accent-color);
+
+}
+
+
+.grade-select:focus {
+
+  border-color: var(--accent-color);
+
+}
+
+
+.grade-select option {
+
+  background: var(--panel-bg);
+
+  color: var(--text-color);
 
 }
 
@@ -614,6 +776,7 @@ const deleteTweet = async (id) => {
     transform 0.2s ease;
 
 }
+
 
 .post-button:hover {
 
@@ -883,6 +1046,26 @@ const deleteTweet = async (id) => {
     margin-left: var(--sidebar-width);
 
     margin-right: 0;
+
+  }
+
+  .grade-filter {
+
+    padding: 12px;
+
+  }
+
+  .grade-filter-label {
+
+    font-size: 13px;
+
+  }
+
+  .grade-select {
+
+    min-width: 110px;
+
+    font-size: 13px;
 
   }
 
